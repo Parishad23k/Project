@@ -1,7 +1,7 @@
 {
   "name": "zfh-itsm",
   "version": "1.0.0",
-  "description": "Zerodha Fund House ITSM tool (internal use)",
+  "description": " ITSM tool (internal use)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
