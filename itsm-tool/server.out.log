@@ -1,0 +1,4 @@
+Zerodha Fund House ITSM server running at http://localhost:3000
+[email-ingest] Disabled — set GMAIL_SERVICE_ACCOUNT_KEY_PATH and GMAIL_HELPDESK_EMAIL to enable "email a ticket" support.
+[slack] Outgoing notifications disabled — set SLACK_WEBHOOK_URL to enable.
+[slack] Slash command disabled — set SLACK_SIGNING_SECRET to enable "/newticket" from Slack.

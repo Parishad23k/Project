@@ -1,0 +1,3387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zerodha Fund House ITSM</title>
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("zfhItsmTheme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F9FAFB;
+    --surface: #FFFFFF;
+    --border: #E5E7EB;
+    --border-soft: #F3F4F6;
+    --blue: #387ED1;
+    --blue-hover: #2B6CB0;
+    --blue-active-bg: #EFF6FF;
+    --text: #111827;
+    --text-2: #374151;
+    --text-muted: #6B7280;
+    --text-disabled: #9CA3AF;
+    --success: #10B981;
+    --warning: #F59E0B;
+    --critical: #EF4444;
+    --info: #387ED1;
+
+    --overlay: rgba(17,24,39,0.45);
+    --critical-soft-bg: #FEF2F2;
+    --critical-border: #FCA5A5;
+    --critical-text-strong: #991B1B;
+    --critical-hover: #DC2626;
+    --critical-focus-ring: #FEE2E2;
+    --warning-soft-bg: #FFFBEB;
+    --warning-soft-text: #B45309;
+    --success-soft-bg: #ECFDF5;
+    --success-soft-text: #047857;
+    --blue-soft-hover: #DBEAFE;
+    --blue-border-soft: #BFDBFE;
+    --border-hover: #D1D5DB;
+    --neutral-solid: #6B7280;
+    color-scheme: light;
+
+    /* aliases kept so existing chart/badge JS (written against these names) needs no changes */
+    --accent: var(--blue);
+    --accent-2: #6366F1;
+    --ok: var(--success);
+    --warn: var(--warning);
+    --danger: var(--critical);
+    --text-dim: var(--text-muted);
+    --panel: var(--surface);
+    --panel-2: var(--border-soft);
+
+    --radius: 12px;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --shadow-sm: 0 1px 2px rgba(16,24,40,.06);
+    --shadow-md: 0 4px 16px rgba(16,24,40,.10);
+    --shadow-lg: 0 16px 40px rgba(16,24,40,.16);
+
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
+    --fs-xs: 11px; --fs-sm: 12px; --fs-base: 14px; --fs-md: 16px; --fs-lg: 20px; --fs-xl: 24px;
+    --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600;
+  }
+  /* Dark theme: follows the OS/browser preference automatically (this block) unless the user
+     has explicitly picked a side via the header toggle, which stamps data-theme on <html>
+     (the block below) — that explicit choice always wins over the media query in both directions. */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #0B0F17;
+      --surface: #111827;
+      --border: #263041;
+      --border-soft: #1A2332;
+      --blue: #5B9BE0;
+      --blue-hover: #7CB0E8;
+      --blue-active-bg: #16283F;
+      --text: #F3F4F6;
+      --text-2: #D1D5DB;
+      --text-muted: #9CA3AF;
+      --text-disabled: #6B7280;
+      --success: #34D399;
+      --warning: #FBBF24;
+      --critical: #F87171;
+      --info: #5B9BE0;
+      --overlay: rgba(0,0,0,0.6);
+      --critical-soft-bg: #3A1518;
+      --critical-border: #7F2B2E;
+      --critical-text-strong: #FCA5A5;
+      --critical-hover: #F87171;
+      --critical-focus-ring: #4A1D20;
+      --warning-soft-bg: #3A2E10;
+      --warning-soft-text: #FBBF24;
+      --success-soft-bg: #0F3A2C;
+      --success-soft-text: #34D399;
+      --blue-soft-hover: #1E3A5F;
+      --blue-border-soft: #2A4A6B;
+      --border-hover: #374151;
+      --neutral-solid: #9CA3AF;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.4);
+      --shadow-md: 0 4px 16px rgba(0,0,0,.5);
+      --shadow-lg: 0 16px 40px rgba(0,0,0,.6);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0B0F17;
+    --surface: #111827;
+    --border: #263041;
+    --border-soft: #1A2332;
+    --blue: #5B9BE0;
+    --blue-hover: #7CB0E8;
+    --blue-active-bg: #16283F;
+    --text: #F3F4F6;
+    --text-2: #D1D5DB;
+    --text-muted: #9CA3AF;
+    --text-disabled: #6B7280;
+    --success: #34D399;
+    --warning: #FBBF24;
+    --critical: #F87171;
+    --info: #5B9BE0;
+    --overlay: rgba(0,0,0,0.6);
+    --critical-soft-bg: #3A1518;
+    --critical-border: #7F2B2E;
+    --critical-text-strong: #FCA5A5;
+    --critical-hover: #F87171;
+    --critical-focus-ring: #4A1D20;
+    --warning-soft-bg: #3A2E10;
+    --warning-soft-text: #FBBF24;
+    --success-soft-bg: #0F3A2C;
+    --success-soft-text: #34D399;
+    --blue-soft-hover: #1E3A5F;
+    --blue-border-soft: #2A4A6B;
+    --border-hover: #374151;
+    --neutral-solid: #9CA3AF;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.4);
+    --shadow-md: 0 4px 16px rgba(0,0,0,.5);
+    --shadow-lg: 0 16px 40px rgba(0,0,0,.6);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+  svg.icon { width: 15px; height: 15px; vertical-align: -2.5px; margin-right: 6px; flex-shrink: 0; }
+
+  /* ---------- Header / nav ---------- */
+  header { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--border); }
+  /* Wider than the 1280px main-content column on purpose: at 1280px this header's actual
+     content (brand + 4 nav items + status pill + user profile + 3 action buttons) doesn't fit
+     without colliding — headers are commonly allowed to span wider than the reading column even
+     when the page body stays narrower. Paired with the raised nav breakpoint below. */
+  .header-inner { max-width: 1680px; margin: 0 auto; padding: 0 var(--space-5); height: 60px; display: flex; align-items: center; gap: var(--space-5); }
+  .nav-toggle { display: none; background: transparent; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px; color: var(--text-2); min-height: 36px; }
+  .nav-toggle:hover { background: var(--border-soft); }
+  .brand-cluster { display: flex; align-items: center; gap: var(--space-3); text-decoration: none; color: inherit; flex-shrink: 0; min-width: 0; border-radius: var(--radius-sm); }
+  .brand-logo { height: 26px; width: auto; flex-shrink: 0; }
+  .brand-name { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; }
+  .brand-divider { width: 1px; height: 18px; background: var(--border); flex-shrink: 0; }
+  .brand-sub { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+  nav.main-nav { display: flex; align-items: center; gap: var(--space-5); flex: 1 1 auto; min-width: 0; overflow: hidden; }
+  .nav-link {
+    display: inline-flex; align-items: center; background: none; border: none; border-bottom: 2px solid transparent;
+    padding: 10px 0; font-size: 13px; font-weight: 500; color: var(--text-2); cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .nav-link:hover { color: var(--blue); }
+  .nav-link.active { color: var(--blue); border-bottom-color: var(--blue); }
+  .header-right { display: flex; align-items: center; gap: var(--space-3); flex-shrink: 0; }
+  .system-status-pill {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); white-space: nowrap;
+    background: none; border: none; padding: 5px 8px; margin: -5px -8px; border-radius: var(--radius-sm);
+    cursor: pointer; font-family: inherit; transition: background .15s ease-out, color .15s ease-out; flex-shrink: 0;
+  }
+  .system-status-pill:hover { background: var(--border-soft); color: var(--text); }
+  .system-status-pill:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .status-dot-sm { width: 7px; height: 7px; border-radius: 50%; background: var(--success); display: inline-block; flex-shrink: 0; }
+  .status-dot-sm.warn { background: var(--warning); }
+  .status-dot-sm.danger { background: var(--critical); }
+  .user-cluster { display: flex; align-items: center; gap: var(--space-2); padding: 4px 8px 4px 4px; border-radius: 999px; background: var(--border-soft); flex-shrink: 0; min-width: 0; }
+  .avatar-circle { width: 26px; height: 26px; border-radius: 50%; background: var(--blue-active-bg); color: var(--blue-hover); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  .user-meta { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; max-width: 140px; }
+  .user-name { font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-btn { flex-shrink: 0; }
+  .header-btn span { margin-left: 2px; }
+  @media (max-width: 1560px) {
+    .nav-toggle { display: inline-flex; }
+    nav.main-nav {
+      display: none; position: absolute; top: 60px; left: 0; right: 0; background: var(--surface);
+      border-bottom: 1px solid var(--border); flex-direction: column; align-items: flex-start; gap: 2px;
+      padding: var(--space-3) var(--space-5); box-shadow: var(--shadow-md); overflow: visible; max-height: 80vh; overflow-y: auto;
+    }
+    nav.main-nav.open { display: flex; }
+    .nav-link { width: 100%; padding: var(--space-3) 0; border-bottom: 1px solid var(--border-soft); }
+  }
+  @media (max-width: 640px) {
+    .brand-sub, .brand-divider { display: none; }
+    .header-btn span, .user-meta { display: none; }
+    .header-inner { padding: 0 var(--space-4); gap: var(--space-3); }
+  }
+
+  main { max-width: 1280px; margin: 0 auto; padding: var(--space-6) var(--space-5); }
+  @media (max-width: 640px) { main { padding: var(--space-4); } }
+
+  /* ---------- Stat cards ---------- */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-6); }
+  /* Cards are real <button> elements (native keyboard/Enter/Space support) — these overrides
+     undo the shared `button { display:inline-flex; font-weight:600; min-height:38px; ... }`
+     reset so a card still looks/lays out exactly like the original non-interactive div did. */
+  .card {
+    position: relative; display: block; width: 100%; text-align: left; font-family: inherit; font-weight: 400; min-height: 0;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; box-shadow: var(--shadow-sm);
+    cursor: pointer; transition: border-color .15s ease-out, box-shadow .15s ease-out;
+  }
+  .card:hover { border-color: var(--blue); box-shadow: var(--shadow-md); }
+  .card:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .card.breach { border-color: var(--critical-border); }
+  .card.breach:hover { border-color: var(--critical); }
+  .card .num { font-size: 28px; font-weight: 700; letter-spacing: -.01em; color: var(--text); }
+  .card .label { color: var(--text-muted); font-size: 12px; margin-top: 4px; }
+  .card.breach .num { color: var(--critical); }
+  .card .card-icon { position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: var(--blue-active-bg); color: var(--blue); }
+  .card.breach .card-icon { background: var(--critical-soft-bg); color: var(--critical); }
+  .card .card-icon svg { width: 16px; height: 16px; margin: 0; }
+
+  .view-tabs { display: flex; gap: var(--space-6); margin-bottom: var(--space-4); border-bottom: 1px solid var(--border); }
+  .tab-btn { background: transparent; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 2px; color: var(--text-muted); font-weight: 600; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+  .tab-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+
+  .analytics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--space-4); }
+  .analytics-grid .panel { margin-bottom: 0; }
+
+  .donut-wrap { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .donut { width: 120px; height: 120px; border-radius: 50%; position: relative; flex-shrink: 0; }
+  .donut-hole { position: absolute; inset: 15px; background: var(--surface); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: var(--shadow-sm); }
+  .donut-total { font-size: 20px; font-weight: 700; color: var(--text); }
+  .donut-total-label { font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+  .donut-legend { display: flex; flex-direction: column; gap: 7px; font-size: 12px; }
+  .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; flex-shrink: 0; }
+  .legend-item { display: flex; align-items: center; color: var(--text-muted); }
+  .legend-item b { color: var(--text); margin-left: 6px; }
+
+  .bar-row { display: grid; grid-template-columns: 130px 1fr 28px; gap: 10px; align-items: center; margin: 9px 0; font-size: 12px; }
+  .bar-row .bar-label { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-track { background: var(--border-soft); border-radius: 6px; height: 10px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 6px; transition: width .5s ease-out; }
+  .bar-row .bar-value { text-align: right; font-weight: 700; color: var(--text); }
+
+  .trend-chart { display: flex; align-items: flex-end; gap: 5px; height: 130px; padding-top: 10px; }
+  .trend-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .trend-bar { width: 100%; max-width: 22px; background: var(--blue); border-radius: 4px 4px 0 0; min-height: 2px; transition: height .5s ease-out; }
+  .trend-label { font-size: 9px; color: var(--text-muted); margin-top: 6px; }
+
+  .empty { text-align: center; color: var(--text-muted); padding: 30px 0; }
+  .empty svg { width: 34px; height: 34px; color: var(--text-disabled); margin-bottom: 8px; }
+
+  @keyframes rowIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  #ticketBody tr { animation: rowIn .2s ease-out both; }
+
+  .toolbar { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; margin-bottom: var(--space-4); }
+  .toolbar input[type=text] { flex: 1; min-width: 160px; }
+
+  .quick-filters { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-3); }
+  .quick-filter-chip {
+    padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text-2); font-size: 12px; font-weight: 600; min-height: 0; cursor: pointer;
+    transition: background .15s ease-out, border-color .15s ease-out, color .15s ease-out;
+  }
+  .quick-filter-chip:hover { border-color: var(--blue); color: var(--blue); }
+  .quick-filter-chip.active { background: var(--blue-active-bg); border-color: var(--blue); color: var(--blue-hover); }
+  .quick-filter-chip:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  select, input, textarea, button {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    border-radius: var(--radius-md); padding: 9px 11px; font-size: 14px; font-family: inherit;
+    transition: border-color .15s ease-out, box-shadow .15s ease-out, background .15s ease-out;
+  }
+  select:hover, input:hover, textarea:hover { border-color: var(--border-hover); }
+  select:focus, input:focus, textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-active-bg); }
+  select:disabled, input:disabled, textarea:disabled { background: var(--border-soft); color: var(--text-disabled); cursor: not-allowed; }
+  button { cursor: pointer; display: inline-flex; align-items: center; font-weight: 600; min-height: 38px; }
+  button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  button:active { transform: translateY(1px); }
+  button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  button.primary:hover { background: var(--blue-hover); border-color: var(--blue-hover); }
+  button.ghost { background: var(--surface); border-color: var(--border); color: var(--text-2); }
+  button.ghost:hover { background: var(--border-soft); border-color: var(--border-hover); }
+  button.small { padding: 6px 10px; font-size: 12px; min-height: 30px; }
+  button.danger-outline { border-color: var(--critical-border); color: var(--critical); background: var(--surface); }
+  button.danger-outline:hover { background: var(--critical-soft-bg); border-color: var(--critical); }
+  button[disabled], button[data-loading="true"] { opacity: .55; cursor: not-allowed; pointer-events: none; }
+
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; margin-bottom: var(--space-5); box-shadow: var(--shadow-sm); }
+  .panel h2 { margin: 0 0 var(--space-3); font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-3); }
+  .form-grid label { display: block; font-size: 12px; font-weight: 500; color: var(--text-2); margin-bottom: 4px; }
+  .form-grid .full { grid-column: 1 / -1; }
+  .form-grid select, .form-grid input, .form-grid textarea { width: 100%; }
+  textarea { resize: vertical; min-height: 70px; line-height: 1.5; }
+  #resolutionNoteInput { width: 100%; min-height: 140px; resize: vertical; }
+  @media (max-width: 640px) { #resolutionNoteInput { min-height: 120px; } }
+  .form-actions { margin-top: var(--space-4); display: flex; gap: var(--space-2); justify-content: flex-end; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 12px; vertical-align: middle; }
+  th { color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; border-bottom: 1px solid var(--border); background: var(--border-soft); }
+  td { border-bottom: 1px solid var(--border-soft); color: var(--text-2); }
+  tr td { transition: background .12s ease-out; }
+  tr:hover td { background: var(--blue-active-bg); }
+  tr.clickable { cursor: pointer; }
+
+  /* Ticket tables: horizontal scroll with a sticky header + pinned first column, single-line
+     rows (no wrapping), explicit per-column widths via <colgroup> so TITLE gets the largest
+     share. Scoped to >640px only — the existing mobile card-layout fallback below is untouched
+     and takes over completely at that breakpoint (display:block on table/thead/tr/td there
+     makes table-layout/sticky positioning irrelevant, but scoping avoids any doubt). */
+  @media (min-width: 641px) {
+    .ticket-table { table-layout: fixed; }
+    .ticket-table th, .ticket-table td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ticket-table thead th {
+      position: sticky; top: 0; z-index: 3;
+    }
+    .ticket-table td:first-child, .ticket-table th:first-child {
+      position: sticky; left: 0; z-index: 2; background: var(--surface);
+      /* The ticket number is the row's primary identifier — never truncate it, unlike every
+         other column. A fixed 100px column comfortably fits the app's INC-#### id format with
+         real margin; overflow:visible is a hard guarantee against silent clipping regardless. */
+      overflow: visible; text-overflow: clip; white-space: nowrap;
+      border-right: 1px solid var(--border);
+    }
+    .ticket-table thead th:first-child { z-index: 4; background: var(--border-soft); }
+    .ticket-table tbody tr:hover td:first-child { background: var(--blue-active-bg); }
+  }
+
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+  .pr-Critical { background: var(--critical-soft-bg); color: var(--critical); }
+  .pr-High { background: var(--warning-soft-bg); color: var(--warning-soft-text); }
+  .pr-Medium { background: var(--blue-active-bg); color: var(--blue-hover); }
+  .pr-Low { background: var(--border-soft); color: var(--text-muted); }
+
+  .ty-Incident { background: var(--critical-soft-bg); color: var(--critical); }
+  .ty-ServiceRequest { background: var(--blue-active-bg); color: var(--blue-hover); }
+
+  .st-Open { background: var(--border-soft); color: var(--text-2); }
+  .st-InProgress { background: var(--blue-active-bg); color: var(--blue-hover); }
+  .st-OnHold { background: var(--warning-soft-bg); color: var(--warning-soft-text); }
+  .st-Resolved { background: var(--success-soft-bg); color: var(--success-soft-text); }
+  .st-Closed { background: var(--border-soft); color: var(--text-muted); }
+
+  .reopened-badge {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; background: var(--warning-soft-bg); color: var(--warning-soft-text); white-space: nowrap;
+  }
+
+  .role-admin { background: var(--warning-soft-bg); color: var(--warning-soft-text); }
+  .role-agent { background: var(--blue-active-bg); color: var(--blue-hover); }
+  .role-superadmin { background: var(--critical-soft-bg); color: var(--critical); }
+  .role-employee { background: var(--border-soft); color: var(--text-2); }
+
+  .sla-ok { color: var(--success); }
+  .sla-soon { color: var(--warning-soft-text); font-weight: 600; }
+  .sla-breach { color: var(--critical); font-weight: 700; }
+  .sla-done { color: var(--text-muted); }
+
+  .modal-overlay { position: fixed; inset: 0; background: var(--overlay); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 20px; animation: fadeIn .15s ease-out; }
+  .modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); width: 100%; max-width: 620px; max-height: 85vh; overflow-y: auto; padding: 24px; box-shadow: var(--shadow-lg); animation: popIn .16s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes popIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .modal h2 { margin-top: 0; font-size: 17px; }
+  .modal-close { float: right; }
+  .kv { display: grid; grid-template-columns: 120px 1fr; gap: 8px; margin: 6px 0; font-size: 13px; }
+  .kv .k { color: var(--text-muted); }
+  .desc-box { background: var(--border-soft); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px; margin: 10px 0; white-space: pre-wrap; color: var(--text-2); }
+  .log { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--border); }
+  .log li { padding: 8px 0; border-bottom: 1px solid var(--border-soft); font-size: 12px; color: var(--text-muted); }
+  .log li b { color: var(--text); }
+  .log li.comment-internal { background: var(--warning-soft-bg); border-left: 3px solid var(--warning-soft-text); padding-left: 8px; margin: 4px 0; border-bottom: 1px solid var(--border-soft); }
+  .field-meta-text { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  .group-chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--border-soft); color: var(--text-2); }
+  .group-checkbox-grid { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; }
+  .group-checkbox-grid label { display: flex; align-items: center; gap: 5px; cursor: pointer; font-weight: 500; }
+  .hidden { display: none !important; }
+  .hint { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+  .error-text { color: var(--critical); font-size: 12px; margin-top: 8px; }
+
+  .login-modal { max-width: 380px; text-align: center; }
+  .login-lockicon { width: 48px; height: 48px; margin: 0 auto 14px; border-radius: 50%; background: var(--blue); display: flex; align-items: center; justify-content: center; }
+  .login-lockicon svg { width: 22px; height: 22px; }
+  .login-modal .form-grid { text-align: left; }
+  .login-modal h2 { text-align: center; }
+  .modal.modal-sm { max-width: 400px; }
+
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: var(--radius-sm); }
+
+  .inline-edit-row { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1); }
+  .inline-edit-row select { flex: 1 1 auto; min-width: 0; }
+  .inline-edit-row button { flex: 0 0 auto; white-space: nowrap; }
+  .row-between { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+
+  .kv-editable select { width: 100%; }
+  .kv-editable .k { display: flex; align-items: center; gap: 6px; }
+  .kv-changed .k::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); flex-shrink: 0; }
+  .kv-changed select { border-color: var(--blue); }
+
+  .ticket-update-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+    margin: var(--space-4) 0; padding-top: var(--space-3); border-top: 1px solid var(--border-soft);
+    flex-wrap: wrap;
+  }
+  .unsaved-indicator {
+    display: flex; align-items: center; gap: 7px; font-size: var(--fs-sm); color: var(--text-dim); font-weight: 500;
+  }
+  .unsaved-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warning); flex-shrink: 0; }
+  .ticket-update-actions { display: flex; gap: var(--space-2); margin-left: auto; }
+  @media (max-width: 640px) {
+    .ticket-update-bar { flex-direction: column; align-items: stretch; }
+    .unsaved-indicator { order: 2; }
+    .ticket-update-actions { margin-left: 0; order: 1; flex-direction: column-reverse; }
+    .ticket-update-actions button { width: 100%; justify-content: center; }
+  }
+
+  .skeleton { background: linear-gradient(90deg, var(--border-soft) 0%, var(--border) 50%, var(--border-soft) 100%); background-size: 200% 100%; animation: skeletonShimmer 1.4s ease-in-out infinite; border-radius: var(--radius-sm); color: transparent !important; }
+  .skeleton * { visibility: hidden; }
+  @keyframes skeletonShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  .toast-region { position: fixed; bottom: var(--space-5); right: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); z-index: 60; max-width: 360px; }
+  .toast { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--blue); box-shadow: var(--shadow-md); font-size: 13px; color: var(--text-2); cursor: pointer; animation: popIn .16s ease-out; }
+  .toast.success { border-left-color: var(--success); }
+  .toast.error { border-left-color: var(--critical); }
+  .toast.info { border-left-color: var(--blue); }
+  .toast.leaving { animation: fadeOut .14s ease-in forwards; }
+  @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+  .sortable-th { cursor: pointer; user-select: none; white-space: nowrap; }
+  .sortable-th:hover { color: var(--text); }
+  .sortable-th .sort-indicator { margin-left: 4px; opacity: .45; font-size: 9px; }
+  .sortable-th[aria-sort="ascending"] .sort-indicator, .sortable-th[aria-sort="descending"] .sort-indicator { opacity: 1; color: var(--blue); }
+
+  /* Filters popover: the six dropdown filters live here instead of inline in the toolbar, at
+     every screen width — keeps the toolbar to search + quick-filter chips + this trigger +
+     Export CSV, never more than one row. */
+  .filters-popover-wrap { position: relative; flex-shrink: 0; }
+  .filter-count-badge {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 16px; height: 16px;
+    padding: 0 4px; margin-left: 6px; border-radius: 999px; background: var(--blue); color: #fff; font-size: 10px; font-weight: 700;
+  }
+  .filters-popover {
+    position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; width: 260px; max-width: calc(100vw - 32px);
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2);
+  }
+  .filters-popover.hidden { display: none; }
+  .filters-popover select { width: 100%; }
+  .status-filter-group {
+    display: flex; flex-direction: column; gap: 2px;
+    padding-bottom: var(--space-2); border-bottom: 1px solid var(--border-soft);
+  }
+  .status-filter-group-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--text-muted); margin-bottom: 2px; }
+  .status-filter-option { display: flex; align-items: center; gap: 8px; padding: 4px 2px; font-size: 13px; color: var(--text-2); cursor: pointer; }
+  .status-filter-option input { margin: 0; cursor: pointer; }
+  .filters-popover-actions { display: flex; justify-content: flex-end; padding-top: var(--space-2); margin-top: 2px; border-top: 1px solid var(--border-soft); }
+  .applied-filter-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .applied-filter-chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 6px 4px 10px; border-radius: 999px;
+    background: var(--blue-active-bg); color: var(--blue-hover); font-size: 12px; font-weight: 600; border: none; cursor: pointer; font-family: inherit;
+  }
+  .applied-filter-chip:hover { background: var(--blue-soft-hover); }
+  .applied-filter-chip svg { width: 12px; height: 12px; }
+  @media (max-width: 640px) {
+    button, .toolbar select, .toolbar input { min-height: 40px; }
+    .filters-popover { position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: auto; max-width: none; border-radius: var(--radius-md) var(--radius-md) 0 0; max-height: 70vh; overflow-y: auto; }
+
+    .ticket-table, .ticket-table thead, .ticket-table tbody, .ticket-table tr, .ticket-table td { display: block; width: 100%; }
+    .ticket-table thead { position: absolute; left: -9999px; }
+    .ticket-table tbody tr { margin-bottom: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); box-shadow: var(--shadow-sm); background: var(--surface); }
+    .ticket-table tbody tr:hover td { background: transparent; }
+    .ticket-table td { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); padding: var(--space-1) 0; border: none; text-align: right; }
+    .ticket-table td::before { content: attr(data-label); font-weight: var(--fw-medium); color: var(--text-muted); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .04em; text-align: left; }
+    .ticket-table td:first-child { font-weight: var(--fw-semibold); font-size: var(--fs-md); padding-top: 0; }
+    .ticket-table td:last-child { display: none; }
+  }
+
+  /* ---------- Employee ticket-intake view ---------- */
+  .intake-shell { max-width: 1280px; margin: 0 auto; padding: var(--space-7) var(--space-5) 64px; }
+  .intake-page-header { margin-bottom: var(--space-6); }
+  .micro-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); margin-bottom: var(--space-2); }
+  .page-title { font-size: 24px; font-weight: 600; color: var(--text); margin: 0 0 8px; letter-spacing: -.01em; }
+  .page-sub { font-size: 14px; color: var(--text-muted); margin: 0; max-width: 620px; line-height: 1.5; }
+  .intake-grid { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: var(--space-5); align-items: start; }
+  @media (max-width: 1024px) { .intake-grid { grid-template-columns: 1fr; } .intake-sidebar { order: 2; } }
+
+  .ticket-form-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 32px; box-shadow: var(--shadow-sm); }
+  @media (max-width: 640px) { .ticket-form-card { padding: 20px; } .intake-shell { padding: var(--space-5) var(--space-4) 40px; } }
+  .form-header { margin-bottom: var(--space-5); }
+  .form-header h2 { margin: 0 0 4px; font-size: 16px; font-weight: 600; color: var(--text); }
+  .form-sub { margin: 0; font-size: 13px; color: var(--text-muted); }
+
+  .field { margin-bottom: var(--space-5); }
+  .field label { display: block; font-size: 12px; font-weight: 500; color: var(--text-2); margin-bottom: 6px; }
+  .field input, .field select, .field textarea { width: 100%; }
+  .req-mark { color: var(--critical); margin-left: 2px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+  @media (max-width: 480px) { .field-row { grid-template-columns: 1fr; } }
+  .field-meta { display: flex; justify-content: flex-end; margin-top: 4px; }
+  .char-counter { font-size: 11px; color: var(--text-muted); }
+  .field-error { font-size: 12px; color: var(--critical); margin-top: 6px; }
+  .field-help { font-size: 12px; color: var(--text-muted); margin: 6px 0 0; line-height: 1.5; }
+  .input-error { border-color: var(--critical) !important; }
+  .input-error:focus { box-shadow: 0 0 0 3px var(--critical-focus-ring) !important; }
+
+  .segmented { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+  .segmented-option { flex: 1 1 0; min-width: 76px; min-height: 40px; padding: 8px 10px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); color: var(--text-2); font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; font-family: inherit; transition: background .15s ease-out, border-color .15s ease-out, color .15s ease-out; }
+  .segmented-option:hover { border-color: var(--border-hover); background: var(--border-soft); }
+  .segmented-option:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .segmented-option[aria-checked="true"] { color: #fff; border-color: transparent; }
+  .segmented-option[data-priority="Low"][aria-checked="true"] { background: var(--neutral-solid); }
+  .segmented-option[data-priority="Medium"][aria-checked="true"] { background: var(--blue); }
+  .segmented-option[data-priority="High"][aria-checked="true"] { background: var(--warning); }
+  .segmented-option[data-priority="Critical"][aria-checked="true"] { background: var(--critical); }
+
+  .desc-toolbar { display: flex; gap: 4px; margin-bottom: var(--space-2); }
+  .desc-toolbar button { width: 30px; height: 30px; min-height: 0; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-sm); color: var(--text-2); cursor: pointer; padding: 0; }
+  .desc-toolbar button svg { width: 15px; height: 15px; }
+  .desc-toolbar button:hover { background: var(--border-soft); color: var(--blue); border-color: var(--border-hover); }
+
+  .dropzone { border: 1.5px dashed var(--border); border-radius: var(--radius-md); padding: 22px 16px; text-align: center; color: var(--text-muted); font-size: 13px; cursor: pointer; transition: border-color .15s ease-out, background .15s ease-out, color .15s ease-out; }
+  .dropzone svg { width: 22px; height: 22px; margin: 0 auto 8px; display: block; color: var(--text-disabled); }
+  .dropzone:hover, .dropzone:focus-visible { border-color: var(--blue); color: var(--blue); }
+  .dropzone.dragover { border-color: var(--blue); background: var(--blue-active-bg); color: var(--blue-hover); }
+  .dropzone-browse { color: var(--blue); font-weight: 600; text-decoration: underline; }
+  .attachment-list { display: flex; flex-direction: column; gap: 6px; margin-top: var(--space-3); }
+  .attachment-chip { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 12px; background: var(--border-soft); color: var(--text-2); }
+  .attach-remove { background: none; border: none; padding: 2px; min-height: 0; color: var(--text-muted); cursor: pointer; display: flex; }
+  .attach-remove:hover { color: var(--critical); }
+
+  .draft-banner { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); background: var(--blue-active-bg); border: 1px solid var(--blue-border-soft); border-radius: var(--radius-md); padding: 10px 14px; margin-bottom: var(--space-4); font-size: 13px; color: var(--text-2); flex-wrap: wrap; }
+
+  .form-footer { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--border-soft); }
+  .footer-note { font-size: 12px; color: var(--text-muted); }
+  .footer-actions { display: flex; gap: var(--space-2); }
+
+  .pf-confirm { text-align: center; padding: 40px 12px; }
+  .pf-confirm-icon { width: 48px; height: 48px; margin: 0 auto var(--space-4); color: var(--success); }
+  .pf-confirm-icon svg { width: 100%; height: 100%; }
+  .pf-confirm h2 { margin: 0 0 8px; font-size: 18px; }
+  .pf-confirm p { color: var(--text-2); font-size: 14px; margin: 0 0 8px; }
+  .pf-confirm .hint { font-size: 12px; color: var(--text-muted); margin-bottom: var(--space-5); }
+
+  .intake-sidebar { display: flex; flex-direction: column; }
+  .sidebar-widget { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; margin-bottom: var(--space-5); box-shadow: var(--shadow-sm); }
+  .sidebar-widget h3 { margin: 0 0 var(--space-3); font-size: 14px; font-weight: 600; color: var(--text); }
+  .widget-caption { font-size: 11px; color: var(--text-muted); margin: -6px 0 var(--space-3); }
+
+  .status-row { display: flex; align-items: center; gap: var(--space-2); padding: 8px 0; border-bottom: 1px solid var(--border-soft); font-size: 13px; }
+  .status-row:last-child { border-bottom: none; }
+  .status-name { flex: 1; color: var(--text-2); }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); flex-shrink: 0; }
+  .status-dot.warn { background: var(--warning); }
+  .status-dot.danger { background: var(--critical); }
+  .status-dot.info { background: var(--blue); }
+  .status-text { font-size: 12px; font-weight: 600; }
+  .status-row.clickable { cursor: pointer; }
+  .status-detail { padding: 0 0 12px 18px; font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+  .status-detail p { margin: 0 0 6px; }
+  .status-detail .status-detail-label { font-weight: 600; color: var(--text-2); }
+
+  .sla-current { margin-bottom: 10px; }
+  .sla-time { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .sla-explain { font-size: 12px; color: var(--text-muted); margin: 0; line-height: 1.5; }
+
+  .accordion-item { border-bottom: 1px solid var(--border-soft); }
+  .accordion-item:last-child { border-bottom: none; }
+  .accordion-trigger { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); background: none; border: none; padding: 12px 0; font-size: 13px; font-weight: 500; color: var(--text); cursor: pointer; text-align: left; font-family: inherit; min-height: 0; }
+  .accordion-trigger:hover { color: var(--blue); }
+  .accordion-chevron svg { width: 16px; height: 16px; display: block; transition: transform .18s ease-out; color: var(--text-muted); }
+  .accordion-trigger[aria-expanded="true"] .accordion-chevron svg { transform: rotate(180deg); color: var(--blue); }
+  .accordion-panel { max-height: 0; overflow: hidden; transition: max-height .2s ease-out; }
+  .accordion-panel.open { max-height: 320px; }
+  .accordion-panel-inner { padding: 0 0 14px; font-size: 12px; color: var(--text-2); line-height: 1.6; }
+
+  .urgent-callout { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; transition: background .2s ease-out, border-color .2s ease-out; }
+  .urgent-callout h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .urgent-callout h3 svg { width: 16px; height: 16px; color: var(--text-muted); flex-shrink: 0; }
+  .urgent-callout p { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin: 0 0 14px; }
+  .urgent-callout.intense { background: var(--critical-soft-bg); border-color: var(--critical-border); }
+  .urgent-callout.intense h3, .urgent-callout.intense h3 svg { color: var(--critical); }
+  .urgent-callout.intense p { color: var(--critical-text-strong); }
+  .urgent-callout button { width: 100%; justify-content: center; }
+  .urgent-callout.intense button { background: var(--critical); border-color: transparent; color: #fff; }
+  .urgent-callout.intense button:hover { background: var(--critical-hover); }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="mainNav">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:20px;height:20px;"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+    <a href="/" class="brand-cluster" id="btnHome" title="Zerodha Fund House IT Service Desk">
+      <img src="/assets/logo.png" alt="Zerodha Fund House" class="brand-logo">
+      <span class="brand-name">Zerodha Fund House</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-sub">IT Service Desk</span>
+    </a>
+    <nav class="main-nav" id="mainNav" aria-label="Primary"></nav>
+    <button class="ghost small header-btn" id="themeToggle" type="button"></button>
+    <div class="header-right" id="headerRight"></div>
+  </div>
+</header>
+
+<main>
+  <div id="publicIntake" class="hidden"></div>
+
+  <div id="employeePortal" class="hidden"></div>
+
+  <div id="dashboard" class="hidden">
+  <div id="homeView">
+    <div class="cards" id="statCards"></div>
+
+    <div class="panel hidden" id="newTicketPanel">
+      <h2>New Ticket</h2>
+      <div id="newTicketForm"></div>
+    </div>
+
+    <div class="view-tabs" id="viewTabs" role="tablist">
+      <button class="tab-btn active" data-view="queue" role="tab" aria-selected="true" aria-controls="queueView">Ticket Queue</button>
+      <button class="tab-btn" data-view="analytics" role="tab" aria-selected="false" aria-controls="analyticsView"><svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 20V10M12 20V4M20 20v-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Analytics</button>
+    </div>
+
+    <div id="queueView" role="tabpanel">
+      <div class="quick-filters" id="quickFilters">
+        <button type="button" class="quick-filter-chip" data-quick="mine">My Assigned Tickets</button>
+        <button type="button" class="quick-filter-chip" data-quick="unassigned">Unassigned</button>
+        <button type="button" class="quick-filter-chip" data-quick="active">Active (Open, In Progress, On Hold)</button>
+        <button type="button" class="quick-filter-chip" data-quick="sla-risk">SLA At Risk</button>
+        <button type="button" class="quick-filter-chip" data-quick="sla-breached">SLA Breached</button>
+        <button type="button" class="quick-filter-chip" data-quick="closed-today">Closed Today</button>
+      </div>
+      <div class="toolbar">
+        <input type="text" id="searchBox" placeholder="Search by title, requester, assignee or ticket no....">
+        <div class="filters-popover-wrap">
+          <button type="button" class="ghost" id="btnToggleFilters" aria-haspopup="true" aria-expanded="false">
+            Filters<span class="filter-count-badge hidden" id="filterCountBadge">0</span>
+          </button>
+          <div class="filters-popover hidden" id="filtersPopover">
+            <div class="status-filter-group" role="group" aria-label="Filter by status" id="statusFilterGroup">
+              <div class="status-filter-group-label">Status</div>
+              <label class="status-filter-option"><input type="checkbox" data-status-option value="Open"> Open</label>
+              <label class="status-filter-option"><input type="checkbox" data-status-option value="In Progress"> In Progress</label>
+              <label class="status-filter-option"><input type="checkbox" data-status-option value="On Hold"> On Hold</label>
+              <label class="status-filter-option"><input type="checkbox" data-status-option value="Resolved"> Resolved</label>
+              <label class="status-filter-option"><input type="checkbox" data-status-option value="Closed"> Closed</label>
+            </div>
+            <select id="filterPriority" aria-label="Filter by priority">
+              <option value="">All priorities</option>
+              <option>Critical</option>
+              <option>High</option>
+              <option>Medium</option>
+              <option>Low</option>
+            </select>
+            <select id="filterType" aria-label="Filter by type">
+              <option value="">All types</option>
+              <option>Incident</option>
+              <option>Service Request</option>
+            </select>
+            <select id="filterCategory" aria-label="Filter by category">
+              <option value="">All categories</option>
+              <option>Laptop/Desktop</option>
+              <option>Mouse/Keyboard</option>
+              <option>Monitor/Display</option>
+              <option>Printer</option>
+              <option>Software/Application</option>
+              <option>Network/WiFi/VPN</option>
+              <option>Email/Collaboration</option>
+              <option>Access/Account</option>
+              <option>Other</option>
+            </select>
+            <select id="filterDepartment" aria-label="Filter by Requester Department">
+              <option value="">All Requester Departments</option>
+              <option>Management</option>
+              <option>Legal and Compliance</option>
+              <option>Operations</option>
+              <option>Product Management</option>
+              <option>Risk</option>
+              <option>Research Analyst</option>
+              <option>Business</option>
+              <option>Customer Experience</option>
+              <option>Design</option>
+              <option>Technology</option>
+              <option>People</option>
+              <option>Investments</option>
+              <option>Finance</option>
+            </select>
+            <select id="filterAssignee" aria-label="Filter by assignee">
+              <option value="">All assignees</option>
+              <option value="Unassigned">Unassigned</option>
+            </select>
+            <div class="filters-popover-actions hidden" id="filtersPopoverActions">
+              <button type="button" class="ghost small" id="btnClearAllFilters">Clear all</button>
+            </div>
+          </div>
+        </div>
+        <div class="applied-filter-chips" id="appliedFilterChips"></div>
+        <button class="ghost" id="btnExportCsv" style="margin-left:auto;"><svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Export CSV</button>
+      </div>
+
+      <div class="panel" style="padding:0; overflow-x:auto;">
+        <table id="ticketTable" class="ticket-table" style="min-width:1670px;">
+          <colgroup>
+            <col style="width:100px"><col style="width:320px"><col style="width:110px"><col style="width:150px">
+            <col style="width:160px"><col style="width:170px"><col style="width:140px"><col style="width:90px">
+            <col style="width:100px"><col style="width:130px"><col style="width:130px"><col style="width:70px">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Ticket</th><th>Title</th><th>Type</th><th>Category</th><th>Requester</th><th>Requester Dept.</th><th>Assigned To</th>
+              <th class="sortable-th" data-sort-key="priority" tabindex="0" role="button" aria-label="Sort by priority">Priority<span class="sort-indicator">&#9660;</span></th>
+              <th>Status</th>
+              <th class="sortable-th" data-sort-key="sla" tabindex="0" role="button" aria-label="Sort by SLA remaining">SLA<span class="sort-indicator">&#9660;</span></th>
+              <th class="sortable-th" data-sort-key="created" tabindex="0" role="button" aria-label="Sort by created date">Created<span class="sort-indicator">&#9660;</span></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="ticketBody"></tbody>
+        </table>
+        <div class="empty hidden" id="emptyState">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 12h6M9 16h6M9 8h1M4 6a2 2 0 0 1 2-2h8l6 6v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <div>No tickets match your filters.</div>
+        </div>
+        <div style="text-align:center; padding:14px 0;">
+          <button class="ghost hidden" id="btnLoadMore"></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="analyticsView" class="hidden" role="tabpanel"></div>
+  </div>
+
+  <div id="myTicketsView" class="hidden"></div>
+  <div id="kbView" class="hidden"></div>
+  <div id="serviceStatusView" class="hidden"></div>
+  </div>
+</main>
+
+<div class="modal-overlay hidden" id="modalOverlay">
+  <div class="modal" id="modalBody" role="dialog" aria-modal="true" aria-labelledby="modalTitleId" tabindex="-1"></div>
+</div>
+
+<div class="modal-overlay hidden" id="loginOverlay">
+  <div class="modal" id="loginModalBody" style="max-width:380px;" role="dialog" aria-modal="true" aria-labelledby="loginTitleId" tabindex="-1"></div>
+</div>
+
+<div class="modal-overlay hidden" id="teamOverlay">
+  <div class="modal" id="teamModalBody" role="dialog" aria-modal="true" aria-labelledby="teamTitleId" tabindex="-1"></div>
+</div>
+
+<div class="modal-overlay hidden" id="confirmOverlay">
+  <div class="modal modal-sm" id="confirmModalBody" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" tabindex="-1">
+    <h2 id="confirmTitle"></h2>
+    <p id="confirmMessage" style="color:var(--text-muted);"></p>
+    <div class="form-actions">
+      <button class="ghost" id="confirmCancelBtn">Cancel</button>
+      <button class="danger-outline" id="confirmOkBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastRegion" class="toast-region" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const EMAIL_DOMAIN = "zerodhafundhouse.com";
+  const SLA_HOURS = { Critical: 0.25, High: 1, Medium: 4, Low: 72 };
+  const PRIORITY_ORDER = { Critical: 0, High: 1, Medium: 2, Low: 3 };
+  const CATEGORIES = ["Laptop/Desktop", "Mouse/Keyboard", "Monitor/Display", "Printer", "Software/Application", "Network/WiFi/VPN", "Email/Collaboration", "Access/Account", "Other"];
+  const TYPES = ["Incident", "Service Request"];
+  // Mirrors server.js's TRANSITIONS exactly — only used to decide which options the UI offers;
+  // the server re-validates every change authoritatively. Closed's only listed target
+  // ("In Progress") is never offered as a dropdown option — see openModal() — it's reached
+  // solely through the dedicated Reopen Ticket button.
+  const TRANSITIONS = {
+    "Open": ["In Progress", "On Hold", "Resolved"],
+    "In Progress": ["On Hold", "Resolved"],
+    "On Hold": ["Open", "In Progress", "Resolved"],
+    "Resolved": ["Open", "Closed"],
+    "Closed": ["In Progress"]
+  };
+  const TERMINAL = ["Resolved", "Closed"];
+  const HOLD_REASONS = ["Waiting for User", "Waiting for Vendor", "Waiting for Third Party", "Waiting for Information", "Scheduled Maintenance"];
+
+  // Mirrors server.js's DEPARTMENTS exactly — the server is the source of truth and re-validates
+  // every assignment/department change; this only drives which options the UI offers. A user
+  // belongs to exactly one Department (single value), not a list — eligibility is now a plain
+  // equality check.
+  const DEPARTMENTS = [
+    "Management", "Legal and Compliance", "Operations", "Product Management", "Risk",
+    "Research Analyst", "Business", "Customer Experience", "Design", "Technology",
+    "People", "Investments", "Finance"
+  ];
+
+  // Static, honestly-labeled — there is no live infrastructure-monitoring backend. "status" is
+  // one of SERVICE_STATUS_META's keys below; edit it here to see the header pill and the Service
+  // Status page (both read this same array — nothing is duplicated or hard-coded separately).
+  const SERVICE_STATUS = [
+    { name: "Email & Collaboration", status: "operational", description: "Email, calendar, and Google Workspace access.", incidents: [] },
+    { name: "VPN / Remote Access", status: "operational", description: "Corporate VPN for remote and off-site access.", incidents: [] },
+    { name: "Office Wi-Fi & Network", status: "operational", description: "Office wireless and wired network connectivity.", incidents: [] },
+    { name: "Core Trading Systems", status: "operational", description: "Trading terminals and supporting infrastructure.", incidents: [] },
+    { name: "Printers & Scanners", status: "operational", description: "Shared office printers and scanners.", incidents: [] }
+  ];
+  // Captured once when the page loads rather than faked as a continuously-refreshing "x minutes
+  // ago" — this is IT-reported status, not live automated monitoring (see caption below).
+  const SERVICE_STATUS_LAST_UPDATED = Date.now();
+  const SERVICE_STATUS_META = {
+    operational:    { label: "Operational",         dotClass: "",       textClass: "sla-ok" },
+    maintenance:    { label: "Maintenance",         dotClass: "info",   textClass: "sla-soon" },
+    degraded:       { label: "Degraded Performance",dotClass: "warn",   textClass: "sla-soon" },
+    partial_outage: { label: "Partial Outage",      dotClass: "warn",   textClass: "sla-soon" },
+    major_outage:   { label: "Major Outage",        dotClass: "danger", textClass: "sla-breach" }
+  };
+
+  const SLA_EXPLAIN = {
+    Critical: "For incidents blocking trading, security issues, or a total outage. IT is notified immediately.",
+    High: "For significant issues affecting one person's ability to work.",
+    Medium: "For standard issues and requests that don't block your work entirely.",
+    Low: "For minor issues, cosmetic problems, or requests with no urgency."
+  };
+
+  const KB_ARTICLES = [
+    { q: "My VPN won't connect", category: "VPN troubleshooting", a: "Confirm you're on the latest VPN client and your laptop has internet access first (try a browser). Restart the VPN app, then your laptop, before reconnecting. If it still fails, check whether your password recently changed — VPN credentials sometimes need to be re-entered after a reset. Still stuck? Submit a ticket under Network/WiFi/VPN with the exact error message." },
+    { q: "I forgot my password / need a reset", category: "Password reset", a: "IT can reset your password and issue a temporary one that you'll be asked to change on next login. Submit a ticket under Access/Account with your registered email so we can verify it's you, or reach out directly if it's blocking an urgent task." },
+    { q: "How do I request access to new software?", category: "Access requests", a: "Submit a Service Request with Category set to Software/Application, and include the software name, your business justification, and any approving manager. Most standard tools are provisioned within a business day; anything requiring a license purchase may take longer." },
+    { q: "My email isn't syncing or sending", category: "Email issues", a: "Check your internet connection and confirm the account isn't flagged over its mailbox storage limit. Try signing out and back in on the affected device. If only one device is affected, the issue is usually local to that device rather than the mailbox itself — mention which device in your ticket." },
+    { q: "Wi-Fi keeps dropping", category: "Network & Wi-Fi", a: "Note which floor/meeting room you're on — this helps IT spot patterns across a specific access point. Try forgetting and rejoining the network, and disable Wi-Fi power-saving mode if your laptop has that setting. If it's affecting a whole area, it's likely not just your device." }
+  ];
+  const KB_CATEGORIES = [...new Set(KB_ARTICLES.map(a => a.category))];
+
+  let currentUser = null;   // {id, name, role} or null
+  let currentView = "home"; // "home" | "tickets" | "kb" | "status" — logged-in nav only
+  let tickets = [];
+  let staff = [];
+  let activeTicketId = null;
+  let sortState = { key: "sla", dir: "asc" };
+  const PAGE_SIZE = 20;
+  let visibleCount = PAGE_SIZE;
+  let setPfPriority = null; // set by initPublicForm(); used by the sidebar's Urgent Help action
+
+  // ---------- API helper ----------
+
+  async function api(method, path, body) {
+    const res = await fetch(path, {
+      method,
+      headers: body ? { "Content-Type": "application/json" } : undefined,
+      body: body ? JSON.stringify(body) : undefined
+    });
+    let data = null;
+    try { data = await res.json(); } catch (e) { /* no body */ }
+    if (!res.ok) throw new Error((data && data.error) || ("Request failed: " + res.status));
+    return data;
+  }
+
+  // ---------- Modal accessibility (focus trap, Escape, focus return) ----------
+
+  let lastFocusedEl = null;
+
+  function getFocusable(container) {
+    return Array.from(container.querySelectorAll(
+      'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )).filter(el => el.offsetParent !== null);
+  }
+
+  function trapKeydown(e, overlayEl) {
+    if (e.key === "Escape") { if (overlayEl._closeFn) overlayEl._closeFn(); return; }
+    if (e.key !== "Tab") return;
+    const items = getFocusable(overlayEl);
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+
+  function activateModalA11y(overlayEl, closeFn) {
+    const modal = overlayEl.querySelector(".modal");
+    overlayEl._closeFn = closeFn;
+    if (!overlayEl.dataset.a11yActive) {
+      lastFocusedEl = document.activeElement;
+      overlayEl.dataset.a11yActive = "true";
+      overlayEl._trapHandler = e => trapKeydown(e, overlayEl);
+      document.addEventListener("keydown", overlayEl._trapHandler);
+    }
+    if (modal) modal.focus();
+  }
+
+  function releaseModalA11y(overlayEl) {
+    delete overlayEl.dataset.a11yActive;
+    if (overlayEl._trapHandler) { document.removeEventListener("keydown", overlayEl._trapHandler); overlayEl._trapHandler = null; }
+    if (lastFocusedEl && typeof lastFocusedEl.focus === "function") lastFocusedEl.focus();
+  }
+
+  // ---------- Toasts ----------
+
+  function showToast(message, type, duration) {
+    type = type || "info";
+    duration = duration || 4000;
+    const region = document.getElementById("toastRegion");
+    const el = document.createElement("div");
+    el.className = "toast " + type;
+    el.setAttribute("role", type === "error" ? "alert" : "status");
+    el.textContent = message;
+    region.appendChild(el);
+    const timer = setTimeout(() => dismissToast(el), duration);
+    el.addEventListener("click", () => { clearTimeout(timer); dismissToast(el); });
+  }
+
+  function dismissToast(el) {
+    if (!el.isConnected) return;
+    el.classList.add("leaving");
+    el.addEventListener("animationend", () => el.remove(), { once: true });
+  }
+
+  // ---------- Confirm dialog (replaces native confirm()) ----------
+
+  function confirmDialog(opts) {
+    const overlay = document.getElementById("confirmOverlay");
+    document.getElementById("confirmTitle").textContent = opts.title || "Are you sure?";
+    document.getElementById("confirmMessage").textContent = opts.message || "";
+    const okBtn = document.getElementById("confirmOkBtn");
+    const cancelBtn = document.getElementById("confirmCancelBtn");
+    okBtn.textContent = opts.confirmLabel || "Confirm";
+    okBtn.className = opts.danger === false ? "primary" : "danger-outline";
+
+    return new Promise(resolve => {
+      function close(result) {
+        overlay.classList.add("hidden");
+        releaseModalA11y(overlay);
+        okBtn.removeEventListener("click", onOk);
+        cancelBtn.removeEventListener("click", onCancel);
+        resolve(result);
+      }
+      function onOk() { close(true); }
+      function onCancel() { close(false); }
+      okBtn.addEventListener("click", onOk);
+      cancelBtn.addEventListener("click", onCancel);
+      overlay.classList.remove("hidden");
+      activateModalA11y(overlay, onCancel);
+    });
+  }
+  document.getElementById("confirmOverlay").addEventListener("click", (e) => {
+    if (e.target.id === "confirmOverlay") document.getElementById("confirmCancelBtn").click();
+  });
+
+  // ---------- Button loading state ----------
+
+  async function withButtonLoading(btn, actionFn, loadingText) {
+    const originalText = btn.textContent;
+    const wasDisabled = btn.disabled;
+    btn.disabled = true;
+    btn.dataset.loading = "true";
+    if (loadingText) btn.textContent = loadingText;
+    try {
+      return await actionFn();
+    } finally {
+      btn.disabled = wasDisabled;
+      delete btn.dataset.loading;
+      if (loadingText) btn.textContent = originalText;
+    }
+  }
+
+  const ICONS = {
+    plus: `<svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+    download: `<svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    logout: `<svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    team: `<svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M3 20c0-3 2.7-5 6-5s6 2 6 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M16 4.5a3 3 0 0 1 0 6M19.5 20c0-2.5-1.8-4.3-4-4.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+    lock: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="11" width="14" height="10" rx="2" stroke="#fff" stroke-width="1.8"/><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+    shield: `<svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+    ticketStack: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+    activity: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 12h4l2-7 4 14 2-7h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    alertTriangle: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 4 2 20h20L12 4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+    checkCircle: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="m8 12 3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    home: `<svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 11.5 12 4l8 7.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-5h4v5h3a1 1 0 0 0 1-1v-9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    ticketNav: `<svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+    book: `<svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+    pulse: `<svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 12h4l2-8 4 16 2-8h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    chevronDown: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    bold: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 5h6a3.5 3.5 0 0 1 0 7H7V5Zm0 7h7a3.5 3.5 0 0 1 0 7H7v-7Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+    italic: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 5h7M7 19h7M14 5 10 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+    code: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="m8 7-5 5 5 5M16 7l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    list: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+    upload: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    x: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+    sun: `<svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+    moon: `<svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+    themeAuto: `<svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg>`
+  };
+
+  // ---------- Theme (System / Light / Dark) ----------
+  const THEME_KEY = "zfhItsmTheme";
+  function getThemePref() {
+    try {
+      const t = localStorage.getItem(THEME_KEY);
+      return (t === "light" || t === "dark") ? t : "system";
+    } catch (e) { return "system"; }
+  }
+  function applyThemePref(pref) {
+    if (pref === "light" || pref === "dark") document.documentElement.setAttribute("data-theme", pref);
+    else document.documentElement.removeAttribute("data-theme");
+  }
+  function renderThemeToggle() {
+    const btn = document.getElementById("themeToggle");
+    if (!btn) return;
+    const pref = getThemePref();
+    const meta = {
+      system: { icon: ICONS.themeAuto, label: "System", title: "Theme: follows your device — click to switch to Light" },
+      light: { icon: ICONS.sun, label: "Light", title: "Theme: Light — click to switch to Dark" },
+      dark: { icon: ICONS.moon, label: "Dark", title: "Theme: Dark — click to switch to System" }
+    }[pref];
+    btn.innerHTML = `${meta.icon}<span>${meta.label}</span>`;
+    btn.title = meta.title;
+  }
+  function cycleTheme() {
+    const order = ["system", "light", "dark"];
+    const next = order[(order.indexOf(getThemePref()) + 1) % order.length];
+    try {
+      if (next === "system") localStorage.removeItem(THEME_KEY);
+      else localStorage.setItem(THEME_KEY, next);
+    } catch (e) {}
+    applyThemePref(next);
+    renderThemeToggle();
+  }
+  document.getElementById("themeToggle").addEventListener("click", cycleTheme);
+  renderThemeToggle();
+  try {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+      if (getThemePref() === "system") renderThemeToggle();
+    });
+  } catch (e) {}
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function roleLabel(role) { return role === "superadmin" ? "Super Admin" : role === "admin" ? "Manager" : role === "employee" ? "Employee" : "Admin"; }
+  function isStaff(u) { return !!u && ["agent", "admin", "superadmin"].includes(u.role); }
+  const ROLE_TIER = { agent: 1, admin: 2, superadmin: 3 };
+
+  function canChangeRole(target) {
+    const isSelf = target.id === currentUser.id;
+    if (isSelf) {
+      if (currentUser.role === "admin") return { ok: false, reason: "Managers can't change their own role." };
+      return { ok: true };
+    }
+    if (target.role === "superadmin" && currentUser.role !== "superadmin") return { ok: false, reason: "Only the Super Admin can change the Super Admin's role." };
+    if (target.role === "admin" && currentUser.role !== "superadmin") return { ok: false, reason: "Only the Super Admin can change a Manager's role." };
+    if (target.role === "agent" && currentUser.role === "agent") return { ok: false, reason: "Admins can't change another Admin's role." };
+    return { ok: true };
+  }
+  function canRemove(target) {
+    const isSelf = target.id === currentUser.id;
+    if (isSelf) return { ok: false, reason: "You can't remove your own account." };
+    if (target.role === "superadmin") return { ok: false, reason: "The Super Admin account cannot be removed." };
+    if (target.role === "admin" && currentUser.role !== "superadmin") return { ok: false, reason: "Only the Super Admin can remove a Manager." };
+    if (target.role === "agent" && currentUser.role === "agent") return { ok: false, reason: "Admins can't remove staff — only a Manager or Super Admin can." };
+    return { ok: true };
+  }
+  function canResetPassword(target) {
+    if (currentUser.role === "agent") return { ok: false, reason: "Only a Manager or the Super Admin can reset passwords." };
+    if (target.role === "superadmin" && currentUser.role !== "superadmin") return { ok: false, reason: "Only the Super Admin can reset the Super Admin's password." };
+    return { ok: true };
+  }
+  function css(status) { return "st-" + (status || "Open").replace(/\s+/g, ""); }
+  function tyCss(type) { return "ty-" + (type || "Incident").replace(/\s+/g, ""); }
+  function slaLabel(p) {
+    const mins = Math.round(SLA_HOURS[p] * 60);
+    return mins < 60 ? mins + "m SLA" : (mins / 60) + "h SLA";
+  }
+  function slaHuman(p) {
+    const h = SLA_HOURS[p];
+    if (h < 1) return Math.round(h * 60) + " minutes";
+    if (h === 1) return "1 hour";
+    if (h < 24) return h + " hours";
+    const d = h / 24;
+    return d === 1 ? "1 day" : d + " days";
+  }
+  function formatBytes(n) {
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+    return (n / 1024 / 1024).toFixed(1) + " MB";
+  }
+  function initials(name) {
+    return String(name || "").trim().split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
+  }
+  // Requester is free text (an email, a plain name, or "Slack: username") — there is no separate
+  // display-name field on the record, so this is intentionally a pass-through: do NOT derive a
+  // "name" by stripping the domain off an email (two different requesters at different domains
+  // would render identically). The full value is always shown, truncated visually with CSS
+  // ellipsis if the column is too narrow, with the untruncated value in the cell's title attribute.
+  function requesterDisplay(requester) {
+    return String(requester || "");
+  }
+  function fmtDate(ts) {
+    if (!ts) return "-";
+    const d = new Date(ts);
+    return d.toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" }) +
+      " " + d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  }
+  function humanDuration(ms) {
+    const mins = Math.round(ms / 60000);
+    if (mins < 60) return mins + "m";
+    const hrs = Math.floor(mins / 60);
+    const remMins = mins % 60;
+    if (hrs < 24) return hrs + "h " + remMins + "m";
+    const days = Math.floor(hrs / 24);
+    const remHrs = hrs % 24;
+    return days + "d " + remHrs + "h";
+  }
+  const COMPACT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function fmtCompactDate(ts) {
+    if (!ts) return "-";
+    const d = new Date(ts);
+    // Day-before-month order explicitly, independent of browser locale (e.g. "02 Sep" not a
+    // locale-dependent "Sep 02") — only the time portion uses locale formatting for consistency
+    // with the rest of the app.
+    const day = String(d.getDate()).padStart(2, "0") + " " + COMPACT_MONTHS[d.getMonth()];
+    const time = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    const showYear = d.getFullYear() !== new Date().getFullYear();
+    return day + (showYear ? " " + d.getFullYear() : "") + ", " + time;
+  }
+
+  // ---------- SLA — single source of truth ----------
+  // Every SLA-breach decision anywhere in the app (dashboard tile, table cells, quick filters,
+  // ticket detail, CSV export) reads from computeSlaState()/isBreached(). Do not compute breach
+  // state independently anywhere else. A ticket that missed its due date and was later closed
+  // stays MISSED forever — closing a ticket never clears a breach, and status (Resolved vs
+  // Closed) plays no part in the decision, only whether/when it was closed relative to its due time.
+  const SLA_STATE = { MET: "met", MISSED: "missed", PENDING: "pending" };
+
+  function computeSlaState(t, now) {
+    now = now == null ? Date.now() : now;
+    const due = t.dueAt;
+    if (t.closedAt) return t.closedAt > due ? SLA_STATE.MISSED : SLA_STATE.MET;
+    return now > due ? SLA_STATE.MISSED : SLA_STATE.PENDING;
+  }
+  function isBreached(t, now) { return computeSlaState(t, now) === SLA_STATE.MISSED; }
+
+  // Presentation only (label + CSS class) for the SLA column/detail row — derived solely from
+  // computeSlaState(), never recomputes breach logic itself. "Met"/"Missed"/"<time> left" carry
+  // the meaning in words; colour only reinforces it.
+  function slaState(t) {
+    const state = computeSlaState(t);
+    if (state === SLA_STATE.MET) return { label: "Met", cls: "sla-ok" };
+    if (state === SLA_STATE.MISSED) return { label: "Missed", cls: "sla-breach" };
+    const remainMs = t.dueAt - Date.now();
+    const label = humanDuration(remainMs) + " left";
+    return remainMs <= 3600000 ? { label, cls: "sla-soon" } : { label, cls: "sla-ok" };
+  }
+
+  // Lightweight self-check in place of a unit-test suite — this project has no test runner/build
+  // step (a deliberate, established constraint: single static HTML file, no framework, no npm
+  // frontend deps). Runs once at load, logs to console only; never affects rendering.
+  function runSlaSelfTests() {
+    const HOUR = 3600 * 1000;
+    const cases = [
+      { name: "closed before due -> met", t: { dueAt: 1000, closedAt: 500 }, expect: SLA_STATE.MET },
+      { name: "closed after due -> missed", t: { dueAt: 1000, closedAt: 1500 }, expect: SLA_STATE.MISSED },
+      { name: "open, past due -> missed", t: { dueAt: Date.now() - HOUR, closedAt: null }, expect: SLA_STATE.MISSED },
+      { name: "open, before due -> pending", t: { dueAt: Date.now() + HOUR, closedAt: null }, expect: SLA_STATE.PENDING }
+    ];
+    let failed = 0;
+    cases.forEach(c => {
+      const actual = computeSlaState(c.t);
+      if (actual !== c.expect) { failed++; console.error("[sla self-test FAILED]", c.name, "expected", c.expect, "got", actual); }
+    });
+    if (!failed) console.debug("[sla self-test] all " + cases.length + " cases passed");
+  }
+  runSlaSelfTests();
+
+  // ---------- System status pill (header) ----------
+
+  // Computed from SERVICE_STATUS every time — never hard-coded. Three tiers: any major_outage
+  // wins (red), else any non-operational service means "some issues" (amber), else all-clear.
+  function systemStatusSummary() {
+    const hasMajor = SERVICE_STATUS.some(s => s.status === "major_outage");
+    const hasIssue = SERVICE_STATUS.some(s => s.status !== "operational" && s.status !== "maintenance");
+    if (hasMajor) return { text: "Major Service Disruption", cls: "danger" };
+    if (hasIssue) return { text: "Some Systems Experiencing Issues", cls: "warn" };
+    return { text: "All Systems Operational", cls: "" };
+  }
+  function systemStatusPillHtml() {
+    const s = systemStatusSummary();
+    return `<button type="button" class="system-status-pill" id="systemStatusPill" title="Status reported by IT — not automated monitoring. Click for details."><span class="status-dot-sm ${s.cls}"></span>${s.text}</button>`;
+  }
+  function wireSystemStatusPill() {
+    const btn = document.getElementById("systemStatusPill");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      if (currentUser) { navigateTo("status"); return; }
+      const w = document.getElementById("statusWidget");
+      if (w) w.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  // ---------- Header / nav ----------
+
+  function closeMobileNav() {
+    const nav = document.getElementById("mainNav");
+    const btn = document.getElementById("navToggle");
+    if (nav) nav.classList.remove("open");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+  document.getElementById("navToggle").addEventListener("click", () => {
+    const nav = document.getElementById("mainNav");
+    const open = nav.classList.toggle("open");
+    document.getElementById("navToggle").setAttribute("aria-expanded", open ? "true" : "false");
+  });
+
+  function renderNav() {
+    const nav = document.getElementById("mainNav");
+    if (!nav) return;
+    if (currentUser && currentUser.role === "employee") {
+      nav.innerHTML = `
+        <button type="button" class="nav-link" data-nav="home">${ICONS.home}Home</button>
+        <button type="button" class="nav-link" data-nav="kb">${ICONS.book}Knowledge Base</button>
+        <button type="button" class="nav-link" data-nav="status">${ICONS.pulse}Service Status</button>
+      `;
+      nav.querySelectorAll(".nav-link").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.nav === (window.employeeView || "home"));
+        btn.addEventListener("click", () => navigateEmployeeView(btn.dataset.nav));
+      });
+    } else if (currentUser) {
+      nav.innerHTML = `
+        <button type="button" class="nav-link" data-nav="home">${ICONS.home}Home</button>
+        <button type="button" class="nav-link" data-nav="tickets">${ICONS.ticketNav}My Tickets</button>
+        <button type="button" class="nav-link" data-nav="kb">${ICONS.book}Knowledge Base</button>
+        <button type="button" class="nav-link" data-nav="status">${ICONS.pulse}Service Status</button>
+      `;
+      nav.querySelectorAll(".nav-link").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.nav === currentView);
+        btn.addEventListener("click", () => navigateTo(btn.dataset.nav));
+      });
+    } else {
+      nav.innerHTML = `
+        <button type="button" class="nav-link active" data-nav="home">${ICONS.home}Home</button>
+        <button type="button" class="nav-link" data-nav="tickets">${ICONS.ticketNav}My Tickets</button>
+        <button type="button" class="nav-link" data-nav="kb">${ICONS.book}Knowledge Base</button>
+        <button type="button" class="nav-link" data-nav="status">${ICONS.pulse}Service Status</button>
+      `;
+      nav.querySelector('[data-nav="home"]').addEventListener("click", () => { window.scrollTo({ top: 0, behavior: "smooth" }); closeMobileNav(); });
+      nav.querySelector('[data-nav="tickets"]').addEventListener("click", () => { openLogin(); closeMobileNav(); });
+      nav.querySelector('[data-nav="kb"]').addEventListener("click", () => { const w = document.getElementById("qsWidget"); if (w) w.scrollIntoView({ behavior: "smooth", block: "start" }); closeMobileNav(); });
+      nav.querySelector('[data-nav="status"]').addEventListener("click", () => { const w = document.getElementById("statusWidget"); if (w) w.scrollIntoView({ behavior: "smooth", block: "start" }); closeMobileNav(); });
+    }
+  }
+
+  function renderHeader() {
+    renderNav();
+    const el = document.getElementById("headerRight");
+    if (currentUser && currentUser.role === "employee") {
+      el.innerHTML = `
+        ${systemStatusPillHtml()}
+        <div class="user-cluster">
+          <div class="avatar-circle">${initials(currentUser.name)}</div>
+          <div class="user-meta">
+            <span class="user-name">${escapeHtml(currentUser.name)}</span>
+            <span class="badge role-employee">${roleLabel(currentUser.role)}</span>
+          </div>
+        </div>
+        <button class="ghost small header-btn" id="btnLogout" title="Log out">${ICONS.logout}<span>Log out</span></button>
+      `;
+      document.getElementById("btnLogout").addEventListener("click", doLogout);
+      wireSystemStatusPill();
+    } else if (currentUser) {
+      el.innerHTML = `
+        ${systemStatusPillHtml()}
+        <div class="user-cluster">
+          <div class="avatar-circle">${initials(currentUser.name)}</div>
+          <div class="user-meta">
+            <span class="user-name">${escapeHtml(currentUser.name)}</span>
+            <span class="badge role-${currentUser.role}">${roleLabel(currentUser.role)}</span>
+          </div>
+        </div>
+        <button class="ghost small header-btn" id="btnManageTeam" title="Manage IT Team">${ICONS.team}<span>Team</span></button>
+        <button class="primary small header-btn" id="btnNewTicket" title="New Ticket">${ICONS.plus}<span>New Ticket</span></button>
+        <button class="ghost small header-btn" id="btnLogout" title="Log out">${ICONS.logout}<span>Log out</span></button>
+      `;
+      document.getElementById("btnNewTicket").addEventListener("click", () => openNewTicketPanel());
+      document.getElementById("btnLogout").addEventListener("click", doLogout);
+      document.getElementById("btnManageTeam").addEventListener("click", openTeamManage);
+      wireSystemStatusPill();
+    } else {
+      el.innerHTML = `
+        ${systemStatusPillHtml()}
+        <button class="ghost small header-btn" id="btnEmployeeSignup">Sign Up</button>
+        <button class="ghost small header-btn" id="btnEmployeeLogin">Employee Login</button>
+        <button class="primary small header-btn" id="btnStaffLogin">${ICONS.shield}<span>Admin Login</span></button>
+      `;
+      document.getElementById("btnStaffLogin").addEventListener("click", openLogin);
+      document.getElementById("btnEmployeeLogin").addEventListener("click", openLogin);
+      document.getElementById("btnEmployeeSignup").addEventListener("click", openEmployeeSignup);
+      wireSystemStatusPill();
+    }
+  }
+
+  // Opens the (single, shared) New Ticket panel — it lives inside Home, so this switches there
+  // first if called from another view (e.g. the My Tickets empty state's "+ New Ticket" button).
+  function openNewTicketPanel() {
+    if (currentView !== "home") navigateTo("home");
+    document.getElementById("newTicketPanel").classList.remove("hidden");
+    document.getElementById("newTicketPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // ---------- Public intake view (no login) ----------
+
+  function publicFormFieldsHtml() {
+    return `
+      <div id="pfFormView">
+        <div class="form-header">
+          <h2>Submit a Ticket</h2>
+          <p class="form-sub">Provide the details below and our IT team will assist you. No login needed — IT staff review the queue via Admin Login.</p>
+        </div>
+
+        <div class="field">
+          <label for="pf-title">Issue Summary<span class="req-mark">*</span></label>
+          <input type="text" id="pf-title" maxlength="120" placeholder="Briefly describe the issue" aria-required="true" aria-describedby="pf-title-count pf-title-error">
+          <div class="field-meta"><span class="char-counter" id="pf-title-count">0/120</span></div>
+          <div class="field-error hidden" id="pf-title-error" role="alert"></div>
+        </div>
+
+        <div class="field">
+          <label for="pf-requester">Your Name or Email<span class="req-mark">*</span></label>
+          <input type="text" id="pf-requester" placeholder="e.g. you@${EMAIL_DOMAIN}" aria-required="true" aria-describedby="pf-requester-error">
+          <div class="field-error hidden" id="pf-requester-error" role="alert"></div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="pf-type">Request Type</label>
+            <select id="pf-type">
+              <option value="Incident">Incident — something's broken</option>
+              <option value="Service Request">Service Request — need something</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pf-category">Category</label>
+            <select id="pf-category">${CATEGORIES.map(c => `<option>${c}</option>`).join("")}</select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label id="pf-priority-label">Priority</label>
+          <div class="segmented" id="pfPriorityGroup" role="radiogroup" aria-labelledby="pf-priority-label">
+            ${["Low", "Medium", "High", "Critical"].map(p => `<button type="button" class="segmented-option" data-priority="${p}" role="radio" aria-checked="${p === "Medium"}" tabindex="${p === "Medium" ? "0" : "-1"}">${p}</button>`).join("")}
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="pf-desc">Description</label>
+          <div class="desc-toolbar" role="toolbar" aria-label="Formatting">
+            <button type="button" data-wrap="**" aria-label="Bold" title="Bold">${ICONS.bold}</button>
+            <button type="button" data-wrap="_" aria-label="Italic" title="Italic">${ICONS.italic}</button>
+            <button type="button" data-wrap="\`" aria-label="Code" title="Code">${ICONS.code}</button>
+            <button type="button" data-list="bullet" aria-label="Bullet list" title="Bullet list">${ICONS.list}</button>
+          </div>
+          <textarea id="pf-desc" rows="6" placeholder="What happened? Include error messages and steps to reproduce."></textarea>
+          <p class="field-help">Include error messages, screenshots, and steps to reproduce the issue.</p>
+        </div>
+
+        <div class="field">
+          <label>Attachments</label>
+          <div class="dropzone" id="pfDropzone" tabindex="0" role="button" aria-label="Add attachments — drag files here or browse">
+            ${ICONS.upload}
+            <div>Drag files here or <span class="dropzone-browse">browse</span></div>
+          </div>
+          <input type="file" id="pfAttachInput" multiple hidden>
+          <div class="attachment-list" id="pfAttachList"></div>
+          <p class="field-help">Attachments stay on this device for now — they aren't sent to IT yet. Describe screenshots in the description, or email them separately if needed.</p>
+        </div>
+
+        <div id="pf-error" class="error-text hidden" role="alert"></div>
+
+        <div class="form-footer">
+          <span class="footer-note">Typical response time depends on priority.</span>
+          <div class="footer-actions">
+            <button class="ghost" id="pf-save-draft" type="button">Save Draft</button>
+            <button class="primary" id="pf-submit" type="button">Submit Ticket</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pf-confirm hidden" id="pfConfirmView">
+        <div class="pf-confirm-icon">${ICONS.checkCircle}</div>
+        <h2>Ticket submitted</h2>
+        <p>Your ticket <strong id="pfConfirmId"></strong> has been created and IT has been notified.</p>
+        <p class="hint">There's currently no way to look up ticket status without an IT staff login, so keep your ticket number handy if you follow up with IT directly.</p>
+        <button class="primary" id="btnSubmitAnother" type="button">Submit Another Ticket</button>
+      </div>
+    `;
+  }
+
+  function renderPublicForm() {
+    document.getElementById("publicIntake").innerHTML = `
+      <div class="intake-shell">
+        <div class="intake-page-header">
+          <div class="micro-label">IT Service Management</div>
+          <h1 class="page-title">How can we help?</h1>
+          <p class="page-sub">Submit a request, report an issue, or find a solution.</p>
+        </div>
+        <div class="intake-grid">
+          <div class="ticket-form-card">${publicFormFieldsHtml()}</div>
+          <aside class="intake-sidebar" id="intakeSidebar" aria-label="Help resources"></aside>
+        </div>
+      </div>
+    `;
+    initPublicForm();
+    renderIntakeSidebar();
+  }
+
+  function initPublicForm() {
+    const priorityGroup = document.getElementById("pfPriorityGroup");
+    const titleInput = document.getElementById("pf-title");
+    const requesterInput = document.getElementById("pf-requester");
+    const countEl = document.getElementById("pf-title-count");
+    const descEl = document.getElementById("pf-desc");
+    let pfPriority = "Medium";
+    let pfAttachments = [];
+
+    function clearFieldError(id) {
+      document.getElementById(id).classList.remove("input-error");
+      const err = document.getElementById(id + "-error");
+      if (err) { err.classList.add("hidden"); err.textContent = ""; }
+    }
+    function setFieldError(id, msg) {
+      document.getElementById(id).classList.add("input-error");
+      const err = document.getElementById(id + "-error");
+      if (err) { err.textContent = msg; err.classList.remove("hidden"); }
+    }
+
+    titleInput.addEventListener("input", () => { countEl.textContent = titleInput.value.length + "/120"; clearFieldError("pf-title"); });
+    requesterInput.addEventListener("input", () => clearFieldError("pf-requester"));
+
+    function selectPriority(p, focus) {
+      pfPriority = p;
+      priorityGroup.querySelectorAll(".segmented-option").forEach(btn => {
+        const active = btn.dataset.priority === p;
+        btn.setAttribute("aria-checked", active ? "true" : "false");
+        btn.tabIndex = active ? 0 : -1;
+        if (active && focus) btn.focus();
+      });
+      updateSlaWidget(p);
+      updateUrgentIntensity(p);
+    }
+    setPfPriority = selectPriority;
+    const priorityBtns = Array.from(priorityGroup.querySelectorAll(".segmented-option"));
+    priorityBtns.forEach((btn, idx) => {
+      btn.addEventListener("click", () => selectPriority(btn.dataset.priority));
+      btn.addEventListener("keydown", e => {
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); selectPriority(priorityBtns[(idx + 1) % priorityBtns.length].dataset.priority, true); }
+        if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); selectPriority(priorityBtns[(idx - 1 + priorityBtns.length) % priorityBtns.length].dataset.priority, true); }
+      });
+    });
+    selectPriority("Medium");
+
+    document.querySelectorAll(".desc-toolbar [data-wrap]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const marker = btn.dataset.wrap;
+        const start = descEl.selectionStart, end = descEl.selectionEnd;
+        const selected = descEl.value.slice(start, end) || "text";
+        descEl.focus();
+        descEl.setRangeText(marker + selected + marker, start, end, "end");
+      });
+    });
+    document.querySelectorAll(".desc-toolbar [data-list]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const start = descEl.selectionStart, end = descEl.selectionEnd;
+        const selected = descEl.value.slice(start, end) || "item";
+        const lines = selected.split("\n").map(l => "- " + l).join("\n");
+        descEl.focus();
+        descEl.setRangeText(lines, start, end, "end");
+      });
+    });
+
+    const dropzone = document.getElementById("pfDropzone");
+    const fileInput = document.getElementById("pfAttachInput");
+    const attachListEl = document.getElementById("pfAttachList");
+    function renderAttachList() {
+      attachListEl.innerHTML = pfAttachments.map((f, i) => `
+        <div class="attachment-chip">
+          <span>${escapeHtml(f.name)} <span class="hint" style="margin:0;">(${formatBytes(f.size)})</span></span>
+          <button type="button" class="attach-remove" data-idx="${i}" aria-label="Remove ${escapeHtml(f.name)}">${ICONS.x}</button>
+        </div>`).join("");
+      attachListEl.querySelectorAll(".attach-remove").forEach(b => b.addEventListener("click", () => { pfAttachments.splice(Number(b.dataset.idx), 1); renderAttachList(); }));
+    }
+    function addFiles(fileList) {
+      Array.from(fileList).forEach(f => pfAttachments.push({ name: f.name, size: f.size }));
+      renderAttachList();
+    }
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); } });
+    fileInput.addEventListener("change", () => { addFiles(fileInput.files); fileInput.value = ""; });
+    ["dragover", "dragenter"].forEach(evt => dropzone.addEventListener(evt, e => { e.preventDefault(); dropzone.classList.add("dragover"); }));
+    ["dragleave", "drop"].forEach(evt => dropzone.addEventListener(evt, e => { e.preventDefault(); dropzone.classList.remove("dragover"); }));
+    dropzone.addEventListener("drop", e => { if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files); });
+
+    document.getElementById("pf-save-draft").addEventListener("click", () => {
+      const draft = {
+        title: titleInput.value, requester: requesterInput.value,
+        type: document.getElementById("pf-type").value, category: document.getElementById("pf-category").value,
+        priority: pfPriority, desc: descEl.value, savedAt: Date.now()
+      };
+      try { localStorage.setItem("zfhItsmDraft", JSON.stringify(draft)); showToast("Draft saved on this device.", "success"); }
+      catch (e) { showToast("Couldn't save a draft on this device.", "error"); }
+    });
+
+    function restoreDraft(d) {
+      titleInput.value = d.title || ""; countEl.textContent = titleInput.value.length + "/120";
+      requesterInput.value = d.requester || "";
+      if (d.type) document.getElementById("pf-type").value = d.type;
+      if (d.category) document.getElementById("pf-category").value = d.category;
+      descEl.value = d.desc || "";
+      selectPriority(d.priority && SLA_HOURS[d.priority] ? d.priority : "Medium");
+    }
+    (function checkForDraft() {
+      let raw; try { raw = localStorage.getItem("zfhItsmDraft"); } catch (e) { raw = null; }
+      if (!raw) return;
+      try {
+        const d = JSON.parse(raw);
+        const banner = document.createElement("div");
+        banner.className = "draft-banner";
+        banner.innerHTML = `<span>You have a saved draft from ${fmtDate(d.savedAt)}.</span><span><button class="small ghost" type="button" id="btnRestoreDraft">Restore</button> <button class="small ghost" type="button" id="btnDiscardDraft">Discard</button></span>`;
+        document.getElementById("pfFormView").prepend(banner);
+        document.getElementById("btnRestoreDraft").addEventListener("click", () => { restoreDraft(d); banner.remove(); showToast("Draft restored.", "info"); });
+        document.getElementById("btnDiscardDraft").addEventListener("click", () => { try { localStorage.removeItem("zfhItsmDraft"); } catch (e) { } banner.remove(); });
+      } catch (e) { /* corrupt draft, ignore */ }
+    })();
+
+    const submitBtn = document.getElementById("pf-submit");
+    submitBtn.addEventListener("click", () => withButtonLoading(submitBtn, async () => {
+      const title = titleInput.value.trim();
+      const requester = requesterInput.value.trim();
+      document.getElementById("pf-error").classList.add("hidden");
+      clearFieldError("pf-title"); clearFieldError("pf-requester");
+      let firstInvalid = null;
+      if (!title) { setFieldError("pf-title", "Issue summary is required."); firstInvalid = firstInvalid || "pf-title"; }
+      if (!requester) { setFieldError("pf-requester", "Enter your name or email."); firstInvalid = firstInvalid || "pf-requester"; }
+      if (firstInvalid) { document.getElementById(firstInvalid).focus(); return; }
+      try {
+        const result = await api("POST", "/api/tickets", {
+          title, requester,
+          description: descEl.value.trim(),
+          type: document.getElementById("pf-type").value,
+          category: document.getElementById("pf-category").value,
+          priority: pfPriority
+        });
+        try { localStorage.removeItem("zfhItsmDraft"); } catch (e) { }
+        document.getElementById("pfConfirmId").textContent = result.id;
+        document.getElementById("pfFormView").classList.add("hidden");
+        document.getElementById("pfConfirmView").classList.remove("hidden");
+      } catch (e) {
+        document.getElementById("pf-error").textContent = e.message;
+        document.getElementById("pf-error").classList.remove("hidden");
+      }
+    }, "Submitting…"));
+
+    document.getElementById("btnSubmitAnother").addEventListener("click", () => {
+      titleInput.value = ""; countEl.textContent = "0/120";
+      requesterInput.value = "";
+      document.getElementById("pf-type").value = "Incident";
+      document.getElementById("pf-category").value = CATEGORIES[0];
+      descEl.value = "";
+      pfAttachments = []; renderAttachList();
+      selectPriority("Medium");
+      clearFieldError("pf-title"); clearFieldError("pf-requester");
+      document.getElementById("pfConfirmView").classList.add("hidden");
+      document.getElementById("pfFormView").classList.remove("hidden");
+      titleInput.focus();
+    });
+  }
+
+  function updateSlaWidget(p) {
+    const badge = document.getElementById("slaPriorityBadge");
+    if (!badge) return;
+    badge.textContent = p;
+    badge.className = "badge pr-" + p;
+    document.getElementById("slaTimeValue").textContent = "First response within about " + slaHuman(p) + ".";
+    document.getElementById("slaExplain").textContent = SLA_EXPLAIN[p];
+  }
+  function updateUrgentIntensity(p) {
+    const el = document.getElementById("urgentCallout");
+    if (el) el.classList.toggle("intense", p === "Critical");
+  }
+
+  function renderServiceStatus() {
+    const el = document.getElementById("statusList");
+    if (!el) return;
+    el.innerHTML = SERVICE_STATUS.map(s => {
+      const meta = SERVICE_STATUS_META[s.status] || SERVICE_STATUS_META.operational;
+      return `
+      <div class="status-row">
+        <span class="status-dot ${meta.dotClass}"></span>
+        <span class="status-name">${escapeHtml(s.name)}</span>
+        <span class="status-text ${meta.textClass}">${meta.label}</span>
+      </div>`;
+    }).join("");
+  }
+
+  function renderAccordion() {
+    const el = document.getElementById("qsAccordion");
+    if (!el) return;
+    el.innerHTML = KB_ARTICLES.map((a, i) => `
+      <div class="accordion-item">
+        <button type="button" class="accordion-trigger" id="qs-trigger-${i}" aria-expanded="false" aria-controls="qs-panel-${i}">
+          <span>${escapeHtml(a.q)}</span>
+          <span class="accordion-chevron">${ICONS.chevronDown}</span>
+        </button>
+        <div class="accordion-panel" id="qs-panel-${i}" role="region" aria-labelledby="qs-trigger-${i}">
+          <div class="accordion-panel-inner">${escapeHtml(a.a)}</div>
+        </div>
+      </div>`).join("");
+    el.querySelectorAll(".accordion-trigger").forEach(trigger => {
+      trigger.addEventListener("click", () => {
+        const panel = document.getElementById(trigger.getAttribute("aria-controls"));
+        const isOpen = trigger.getAttribute("aria-expanded") === "true";
+        el.querySelectorAll(".accordion-trigger").forEach(t => { t.setAttribute("aria-expanded", "false"); document.getElementById(t.getAttribute("aria-controls")).classList.remove("open"); });
+        if (!isOpen) { trigger.setAttribute("aria-expanded", "true"); panel.classList.add("open"); }
+      });
+    });
+  }
+
+  function renderIntakeSidebar() {
+    document.getElementById("intakeSidebar").innerHTML = `
+      <div class="sidebar-widget" id="statusWidget">
+        <h3>Service Status</h3>
+        <p class="widget-caption">Reported by IT — not automated monitoring.</p>
+        <div id="statusList"></div>
+      </div>
+      <div class="sidebar-widget" id="slaWidget">
+        <h3>Estimated Response Time</h3>
+        <div class="sla-current"><span class="badge pr-Medium" id="slaPriorityBadge">Medium</span></div>
+        <div class="sla-time" id="slaTimeValue"></div>
+        <p class="sla-explain" id="slaExplain"></p>
+      </div>
+      <div class="sidebar-widget" id="qsWidget">
+        <h3>Quick Solutions</h3>
+        <div class="accordion" id="qsAccordion"></div>
+      </div>
+      <div class="urgent-callout" id="urgentCallout">
+        <h3>${ICONS.alertTriangle}<span>Need urgent assistance?</span></h3>
+        <p>For critical trading or security incidents, use Critical priority above — IT is notified immediately, with a target first response in about 15 minutes.</p>
+        <button type="button" class="ghost" id="btnUrgentHelp">Set Priority to Critical</button>
+      </div>
+    `;
+    renderServiceStatus();
+    renderAccordion();
+    updateSlaWidget("Medium");
+    document.getElementById("btnUrgentHelp").addEventListener("click", () => {
+      if (setPfPriority) setPfPriority("Critical", true);
+      const titleEl = document.getElementById("pf-title");
+      if (titleEl) titleEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
+
+  // ---------- Login ----------
+
+  function openLogin() {
+    document.getElementById("loginModalBody").classList.add("login-modal");
+    document.getElementById("loginModalBody").innerHTML = `
+      <div class="login-lockicon">${ICONS.lock}</div>
+      <h2 id="loginTitleId">Log In</h2>
+      <p class="hint" style="text-align:center;">IT staff and employees both log in here.</p>
+      <div class="form-grid">
+        <div class="full"><label>Email / Username</label><input type="text" id="login-email" placeholder="e.g. deepak@${EMAIL_DOMAIN}"></div>
+        <div class="full"><label>Password</label><input type="password" id="login-password"></div>
+      </div>
+      <div id="login-error" class="error-text hidden"></div>
+      <div class="form-actions">
+        <button class="ghost" id="btnCloseLogin">Cancel</button>
+        <button class="primary" id="btnDoLogin">Log In</button>
+      </div>
+    `;
+    document.getElementById("loginOverlay").classList.remove("hidden");
+    activateModalA11y(document.getElementById("loginOverlay"), closeLoginOverlay);
+    document.getElementById("btnCloseLogin").addEventListener("click", closeLoginOverlay);
+    document.getElementById("btnDoLogin").addEventListener("click", () => withButtonLoading(document.getElementById("btnDoLogin"), doLogin, "Logging in…"));
+    document.getElementById("login-password").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
+  }
+
+  function closeLoginOverlay() {
+    document.getElementById("loginOverlay").classList.add("hidden");
+    releaseModalA11y(document.getElementById("loginOverlay"));
+  }
+
+  async function doLogin() {
+    const email = document.getElementById("login-email").value.trim();
+    const password = document.getElementById("login-password").value;
+    const errEl = document.getElementById("login-error");
+    try {
+      const user = await api("POST", "/api/login", { email, password });
+      closeLoginOverlay();
+      if (user.mustChangePassword) {
+        openForcedPasswordChange();
+      } else {
+        currentUser = user;
+        if (user.role === "employee") await enterEmployeePortal();
+        else await enterDashboard();
+      }
+    } catch (e) {
+      errEl.textContent = e.message;
+      errEl.classList.remove("hidden");
+    }
+  }
+
+  function openForcedPasswordChange() {
+    document.getElementById("loginModalBody").innerHTML = `
+      <div class="login-lockicon">${ICONS.lock}</div>
+      <h2 id="loginTitleId">Set a New Password</h2>
+      <p class="hint" style="text-align:center;">This account is using a temporary password. Choose a new one to continue (min 8 characters).</p>
+      <div class="form-grid">
+        <div class="full"><label>Temporary Password</label><input type="password" id="pw-current"></div>
+        <div class="full"><label>New Password</label><input type="password" id="pw-new"></div>
+        <div class="full"><label>Confirm New Password</label><input type="password" id="pw-confirm"></div>
+      </div>
+      <div id="pw-error" class="error-text hidden"></div>
+      <div class="form-actions"><button class="primary" id="btnSetPw">Set Password</button></div>
+    `;
+    document.getElementById("loginOverlay").classList.remove("hidden");
+    activateModalA11y(document.getElementById("loginOverlay"), closeLoginOverlay);
+    const setPwBtn = document.getElementById("btnSetPw");
+    setPwBtn.addEventListener("click", () => withButtonLoading(setPwBtn, async () => {
+      const currentPassword = document.getElementById("pw-current").value;
+      const newPassword = document.getElementById("pw-new").value;
+      const confirm = document.getElementById("pw-confirm").value;
+      const errEl = document.getElementById("pw-error");
+      if (newPassword !== confirm) { errEl.textContent = "Passwords don't match."; errEl.classList.remove("hidden"); return; }
+      try {
+        await api("POST", "/api/me/password", { currentPassword, newPassword });
+        currentUser = await api("GET", "/api/me");
+        closeLoginOverlay();
+        showToast("Password updated.", "success");
+        if (currentUser.role === "employee") await enterEmployeePortal();
+        else await enterDashboard();
+      } catch (e) {
+        errEl.textContent = e.message;
+        errEl.classList.remove("hidden");
+      }
+    }, "Saving…"));
+  }
+
+  async function doLogout() {
+    await api("POST", "/api/logout");
+    currentUser = null;
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("employeePortal").classList.add("hidden");
+    document.getElementById("publicIntake").classList.remove("hidden");
+    renderPublicForm();
+    renderHeader();
+  }
+
+  // ---------- Employee accounts (sign up + a lightweight employee-only portal) ----------
+  // A separate account type from IT staff (agent/admin/superadmin) — created via self-service
+  // signup, not admin provisioning. Employees get a much simpler experience: submit a ticket
+  // (Requester/Requester Department auto-filled from their own account, never editable), see
+  // their own tickets (scoped server-side by requester_user_id), add comments, reopen an eligible
+  // closed ticket of their own, Knowledge Base, Service Status. No queue, no Team, no Analytics,
+  // no internal notes, no assignment.
+
+  function openEmployeeSignup() {
+    document.getElementById("loginModalBody").classList.add("login-modal");
+    document.getElementById("loginModalBody").innerHTML = `
+      <div class="login-lockicon">${ICONS.lock}</div>
+      <h2 id="loginTitleId">Employee Sign Up</h2>
+      <p class="hint" style="text-align:center;">Create an employee account to submit and track your own tickets.</p>
+      <div class="form-grid">
+        <div class="full"><label>Full Name</label><input type="text" id="signup-name"></div>
+        <div class="full"><label>Corporate Email</label><input type="text" id="signup-email" placeholder="you@${EMAIL_DOMAIN}"></div>
+        <div class="full"><label>Department</label>
+          <select id="signup-department">${DEPARTMENTS.map(d => `<option>${escapeHtml(d)}</option>`).join("")}</select>
+        </div>
+        <div class="full"><label>Password</label><input type="password" id="signup-password"></div>
+      </div>
+      <div id="signup-error" class="error-text hidden"></div>
+      <div class="form-actions">
+        <button class="ghost" id="btnCloseSignup">Cancel</button>
+        <button class="primary" id="btnDoSignup">Sign Up</button>
+      </div>
+    `;
+    document.getElementById("loginOverlay").classList.remove("hidden");
+    activateModalA11y(document.getElementById("loginOverlay"), closeLoginOverlay);
+    document.getElementById("btnCloseSignup").addEventListener("click", closeLoginOverlay);
+    const doSignupBtn = document.getElementById("btnDoSignup");
+    doSignupBtn.addEventListener("click", () => withButtonLoading(doSignupBtn, async () => {
+      const errEl = document.getElementById("signup-error");
+      errEl.classList.add("hidden");
+      try {
+        const user = await api("POST", "/api/employee/signup", {
+          name: document.getElementById("signup-name").value.trim(),
+          email: document.getElementById("signup-email").value.trim(),
+          department: document.getElementById("signup-department").value,
+          password: document.getElementById("signup-password").value
+        });
+        closeLoginOverlay();
+        currentUser = user;
+        await enterEmployeePortal();
+      } catch (e) {
+        errEl.textContent = e.message;
+        errEl.classList.remove("hidden");
+      }
+    }, "Signing up…"));
+  }
+
+  window.employeeView = "home";
+  function navigateEmployeeView(view) {
+    window.employeeView = view;
+    renderNav();
+    if (view === "home") renderEmployeeHome();
+    else if (view === "kb") renderEmployeeKbOrStatus("kb");
+    else if (view === "status") renderEmployeeKbOrStatus("status");
+  }
+
+  async function enterEmployeePortal() {
+    document.getElementById("publicIntake").classList.add("hidden");
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("employeePortal").classList.remove("hidden");
+    renderHeader();
+    window.employeeView = "home";
+    await renderEmployeeHome();
+  }
+
+  async function renderEmployeeHome() {
+    const container = document.getElementById("employeePortal");
+    container.innerHTML = `
+      <div class="intake-page-header">
+        <h1 class="page-title">Submit a Ticket</h1>
+        <p class="page-sub">Your request goes straight to the IT Service Desk.</p>
+      </div>
+      <div class="panel" id="employeeNewTicketPanel"><div id="employeeNewTicketForm"></div></div>
+      <div class="intake-page-header" style="margin-top:32px;">
+        <h1 class="page-title">My Tickets</h1>
+      </div>
+      <div class="cards" id="employeeTicketCards"></div>
+      <div class="panel" style="padding:0; overflow-x:auto;">
+        <table class="ticket-table" style="min-width:900px;">
+          <colgroup><col style="width:100px"><col style="width:320px"><col style="width:110px"><col style="width:100px"><col style="width:130px"><col style="width:130px"><col style="width:70px"></colgroup>
+          <thead><tr><th>Ticket</th><th>Title</th><th>Type</th><th>Status</th><th>SLA</th><th>Created</th><th></th></tr></thead>
+          <tbody id="employeeTicketsBody"></tbody>
+        </table>
+        <div class="empty hidden" id="employeeTicketsEmpty">No tickets yet. Tickets you submit will appear here.</div>
+      </div>
+      <div id="employeeTicketDetail" class="panel hidden" style="margin-top:20px;"></div>
+    `;
+    await renderNewTicketForm("employeeNewTicketForm");
+    await loadEmployeeTickets();
+  }
+
+  let employeeTickets = [];
+  async function loadEmployeeTickets() {
+    try { employeeTickets = await api("GET", "/api/my-tickets"); } catch (e) { employeeTickets = []; }
+    const total = employeeTickets.length;
+    const open = employeeTickets.filter(t => !TERMINAL.includes(t.status)).length;
+    document.getElementById("employeeTicketCards").innerHTML = [
+      { num: total, label: "Total tickets" }, { num: open, label: "Open / active" }
+    ].map(c => `<div class="card"><div class="num">${c.num}</div><div class="label">${c.label}</div></div>`).join("");
+    const body = document.getElementById("employeeTicketsBody");
+    document.getElementById("employeeTicketsEmpty").classList.toggle("hidden", total > 0);
+    body.innerHTML = employeeTickets.map(t => {
+      const sla = slaState(t);
+      return `<tr class="clickable" data-id="${t.id}">
+        <td data-label="Ticket">${t.id}</td>
+        <td data-label="Title" title="${escapeHtml(t.title)}">${escapeHtml(t.title)}</td>
+        <td data-label="Type">${escapeHtml(t.type)}</td>
+        <td data-label="Status"><span class="badge ${css(t.status)}">${t.status}</span></td>
+        <td data-label="SLA" class="${sla.cls}">${sla.label}</td>
+        <td data-label="Created" title="${escapeHtml(fmtDate(t.createdAt))}">${fmtCompactDate(t.createdAt)}</td>
+        <td><button type="button" class="small ghost">View</button></td>
+      </tr>`;
+    }).join("");
+    body.querySelectorAll("tr.clickable").forEach(row => {
+      row.addEventListener("click", () => openEmployeeTicketDetail(row.getAttribute("data-id")));
+    });
+  }
+
+  function openEmployeeTicketDetail(id) {
+    const t = employeeTickets.find(x => x.id === id);
+    const panel = document.getElementById("employeeTicketDetail");
+    if (!t) { panel.classList.add("hidden"); return; }
+    const sla = slaState(t);
+    const canReopen = t.status === "Closed";
+    panel.classList.remove("hidden");
+    panel.innerHTML = `
+      <h2>${t.id} &mdash; ${escapeHtml(t.title)}</h2>
+      <div class="kv"><div class="k">Status</div><div><span class="badge ${css(t.status)}">${t.status}</span>${canReopen ? ` <button type="button" class="small ghost" id="empReopenBtn">Reopen Ticket</button>` : ""}</div></div>
+      <div class="kv"><div class="k">Priority</div><div><span class="badge pr-${t.priority}">${t.priority}</span></div></div>
+      <div class="kv"><div class="k">SLA</div><div class="${sla.cls}">${sla.label}</div></div>
+      <div class="kv"><div class="k">Created</div><div>${fmtDate(t.createdAt)}</div></div>
+      <div class="desc-box">${escapeHtml(t.description || "(no description provided)")}</div>
+      ${t.resolutionNote ? `<div class="k" style="color:var(--text-dim); font-size:12px; margin-top:14px;">Resolution Note</div><div class="desc-box">${escapeHtml(t.resolutionNote)}</div>` : ""}
+      <h2 style="margin-top:20px;">Comments</h2>
+      <ul class="log">
+        ${(t.comments || []).filter(c => !c.isInternal).map(c => `<li><b>${fmtDate(c.at)}</b> &mdash; ${escapeHtml(c.body)} <span style="color:var(--text-dim);">(${escapeHtml(c.authorName || "")})</span></li>`).join("") || `<li>No comments yet.</li>`}
+      </ul>
+      <div style="margin-top:10px;">
+        <textarea id="empCommentInput" placeholder="Add an update..."></textarea>
+        <div style="margin-top:8px; display:flex; gap:8px; justify-content:flex-end;">
+          <button type="button" class="small primary" id="empAddCommentBtn">Add Comment</button>
+        </div>
+      </div>
+      <div id="emp-detail-error" class="error-text hidden"></div>
+      <button type="button" class="ghost small" id="btnCloseEmpDetail" style="margin-top:14px;">Close</button>
+    `;
+    document.getElementById("btnCloseEmpDetail").addEventListener("click", () => { panel.classList.add("hidden"); });
+    const reopenBtn = document.getElementById("empReopenBtn");
+    if (reopenBtn) {
+      reopenBtn.addEventListener("click", () => withButtonLoading(reopenBtn, async () => {
+        try {
+          await api("PATCH", "/api/tickets/" + encodeURIComponent(t.id) + "/status", { status: "In Progress" });
+          await loadEmployeeTickets();
+          openEmployeeTicketDetail(t.id);
+          showToast("Ticket reopened.", "success");
+        } catch (e) { document.getElementById("emp-detail-error").textContent = e.message; document.getElementById("emp-detail-error").classList.remove("hidden"); }
+      }, "Reopening…"));
+    }
+    const addCommentBtn = document.getElementById("empAddCommentBtn");
+    addCommentBtn.addEventListener("click", () => withButtonLoading(addCommentBtn, async () => {
+      const body = document.getElementById("empCommentInput").value.trim();
+      if (!body) return;
+      try {
+        await api("POST", "/api/tickets/" + encodeURIComponent(t.id) + "/comments", { body, isInternal: false });
+        await loadEmployeeTickets();
+        openEmployeeTicketDetail(t.id);
+        showToast("Comment added.", "success");
+      } catch (e) { document.getElementById("emp-detail-error").textContent = e.message; document.getElementById("emp-detail-error").classList.remove("hidden"); }
+    }, "Posting…"));
+  }
+
+  // Reuses the same static KB_ARTICLES / SERVICE_STATUS content and rendering the staff Knowledge
+  // Base / Service Status views already use — just mounted into the employee portal container.
+  function renderEmployeeKbOrStatus(which) {
+    const container = document.getElementById("employeePortal");
+    if (which === "kb") {
+      container.innerHTML = `<div id="kbView"></div>`;
+      renderKbView();
+    } else {
+      container.innerHTML = `<div id="serviceStatusView"></div>`;
+      renderServiceStatusView();
+    }
+  }
+
+  // ---------- Dashboard ----------
+
+  function renderSkeletons() {
+    document.getElementById("statCards").innerHTML = Array.from({ length: 4 }).map(() =>
+      `<div class="card skeleton" data-skeleton="true"><div class="num">0</div><div class="label">Loading</div></div>`
+    ).join("");
+    document.getElementById("ticketBody").innerHTML = Array.from({ length: 5 }).map(() =>
+      `<tr data-skeleton="true"><td colspan="11" class="skeleton">&nbsp;</td></tr>`
+    ).join("");
+  }
+
+  async function enterDashboard() {
+    document.getElementById("publicIntake").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+    currentView = "home";
+    renderHeader();
+    renderNewTicketForm();
+    renderSkeletons();
+    await Promise.all([loadStaff(), loadTickets()]);
+    renderCurrentView();
+  }
+
+  // ---------- View navigation (Home / My Tickets / Knowledge Base / Service Status) ----------
+  // No router/URL changes — a simple show/hide of sibling containers inside #dashboard, same
+  // pattern already used to switch between #publicIntake and #dashboard themselves.
+
+  const VIEW_CONTAINER = { home: "homeView", tickets: "myTicketsView", kb: "kbView", status: "serviceStatusView" };
+
+  function navigateTo(view) {
+    if (!VIEW_CONTAINER[view]) view = "home";
+    currentView = view;
+    Object.keys(VIEW_CONTAINER).forEach(v => {
+      const el = document.getElementById(VIEW_CONTAINER[v]);
+      if (el) el.classList.toggle("hidden", v !== view);
+    });
+    document.querySelectorAll('#mainNav .nav-link[data-nav]').forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.nav === view);
+    });
+    closeMobileNav();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    renderCurrentView();
+  }
+
+  // Every place that mutates ticket data (create/update/delete/resolve/reopen, in the modal or
+  // elsewhere) calls this instead of assuming Home's queue is the only view that needs a
+  // refresh — so a change made from My Tickets' "Open" action is reflected back in My Tickets,
+  // not just Home, with no page reload.
+  function renderCurrentView() {
+    if (currentView === "tickets") renderMyTickets();
+    else if (currentView === "kb") renderKbView();
+    else if (currentView === "status") renderServiceStatusView();
+    else render();
+  }
+
+  // Requester is always the authenticated account creating the ticket — never a free-text field
+  // for a logged-in staff member. The one exception: a staff member can pick an employee to file
+  // "on behalf of" (section 11) — selecting one shows THAT employee's name/department instead.
+  let onBehalfOfEmployees = [];
+  async function renderNewTicketForm(containerId) {
+    containerId = containerId || "newTicketForm";
+    if (isStaff(currentUser) && onBehalfOfEmployees.length === 0) {
+      try { onBehalfOfEmployees = await api("GET", "/api/employees"); } catch (e) { onBehalfOfEmployees = []; }
+    }
+    const onBehalfOptionsHtml = onBehalfOfEmployees.map(e => `<option value="${e.id}">${escapeHtml(e.name)} (${escapeHtml(e.department || "No Department")})</option>`).join("");
+    document.getElementById(containerId).innerHTML = `
+      <div class="form-grid">
+        <div class="full"><label>Issue Summary</label><input type="text" id="f-title"></div>
+        <div class="full"><label>Description</label><textarea id="f-desc"></textarea></div>
+        ${isStaff(currentUser) ? `
+        <div class="full">
+          <label>Requester</label>
+          <select id="f-on-behalf-of">
+            <option value="">Myself (${escapeHtml(currentUser.name)})</option>
+            ${onBehalfOptionsHtml}
+          </select>
+          <div class="field-meta-text">Create this ticket for yourself, or on behalf of an employee.</div>
+        </div>` : `
+        <div class="full">
+          <label>Requester</label>
+          <input type="text" value="${escapeHtml(currentUser.name)} <${escapeHtml(currentUser.email || "")}>" readonly disabled>
+        </div>`}
+        <div><label>Requester Department</label><input type="text" id="f-requester-department-display" value="${escapeHtml(currentUser.department || "")}" readonly disabled></div>
+        <div><label>Type</label>
+          <select id="f-type">
+            <option value="Incident">Incident (something's broken)</option>
+            <option value="Service Request">Service Request (need something)</option>
+          </select>
+        </div>
+        <div><label>Category</label><select id="f-category">${CATEGORIES.map(c => `<option>${c}</option>`).join("")}</select></div>
+        <div><label>Priority</label>
+          <select id="f-priority">
+            <option value="Critical">Critical (${slaLabel("Critical")})</option>
+            <option value="High">High (${slaLabel("High")})</option>
+            <option value="Medium" selected>Medium (${slaLabel("Medium")})</option>
+            <option value="Low">Low (${slaLabel("Low")})</option>
+          </select>
+        </div>
+      </div>
+      <div id="f-error" class="error-text hidden"></div>
+      <div class="form-actions">
+        <button class="ghost" id="btnCancelNew">Cancel</button>
+        <button class="primary" id="btnSaveNew">Create Ticket</button>
+      </div>
+    `;
+    const onBehalfSelect = document.getElementById("f-on-behalf-of");
+    if (onBehalfSelect) {
+      onBehalfSelect.addEventListener("change", () => {
+        const emp = onBehalfOfEmployees.find(e => String(e.id) === onBehalfSelect.value);
+        document.getElementById("f-requester-department-display").value = emp ? (emp.department || "") : (currentUser.department || "");
+      });
+    }
+    document.getElementById("btnCancelNew").addEventListener("click", () => document.getElementById("newTicketPanel").classList.add("hidden"));
+    const saveNewBtn = document.getElementById("btnSaveNew");
+    saveNewBtn.addEventListener("click", () => withButtonLoading(saveNewBtn, async () => {
+      const title = document.getElementById("f-title").value.trim();
+      const errEl = document.getElementById("f-error");
+      errEl.classList.add("hidden");
+      if (!title) { errEl.textContent = "Issue summary is required."; errEl.classList.remove("hidden"); return; }
+      try {
+        const payload = {
+          title,
+          description: document.getElementById("f-desc").value.trim(),
+          type: document.getElementById("f-type").value,
+          category: document.getElementById("f-category").value,
+          priority: document.getElementById("f-priority").value
+        };
+        const onBehalfEl = document.getElementById("f-on-behalf-of");
+        if (onBehalfEl && onBehalfEl.value) payload.onBehalfOfEmployeeId = onBehalfEl.value;
+        const result = await api("POST", "/api/tickets", payload);
+        const panel = document.getElementById("newTicketPanel");
+        if (panel) panel.classList.add("hidden");
+        await renderNewTicketForm(containerId);
+        if (isStaff(currentUser)) { await loadTickets(); renderCurrentView(); }
+        else { await loadEmployeeTickets(); }
+        showToast("Ticket " + result.id + " created.", "success");
+      } catch (e) {
+        errEl.textContent = e.message;
+        errEl.classList.remove("hidden");
+      }
+    }, "Creating…"));
+  }
+
+  async function loadTickets() {
+    tickets = await api("GET", "/api/tickets");
+  }
+  async function loadStaff() {
+    staff = await api("GET", "/api/staff");
+    refreshAssigneeFilterOptions();
+  }
+
+  function refreshAssigneeFilterOptions() {
+    const sel = document.getElementById("filterAssignee");
+    const current = sel.value;
+    sel.innerHTML = `<option value="">All assignees</option><option value="Unassigned">Unassigned</option>` +
+      staff.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join("");
+    sel.value = current || "";
+  }
+
+  // IT Agents see their own scoped queue (tickets assigned to them) rather than the whole org's
+  // tickets; Managers/Administrators (admin/superadmin) see everything, unchanged. Home's queue
+  // table, stat cards, and analytics all read through this single helper instead of the raw
+  // `tickets` array — My Tickets is a separate, unrelated scope (tickets the current user
+  // personally filed as requester) and does not use this. Department (the REQUESTER's department)
+  // plays no part in this scoping — it never has, and never should, filter who sees or handles a
+  // ticket; see the Requester / Requester Department / Assigned To split in the ticket modal.
+  function ticketsVisibleToCurrentUser() {
+    if (!currentUser) return tickets;
+    if (currentUser.role !== "agent") return tickets;
+    return tickets.filter(t => t.assigneeUserId === currentUser.id);
+  }
+
+  function renderStats() {
+    const scoped = ticketsVisibleToCurrentUser();
+    const total = scoped.length;
+    const open = scoped.filter(t => !TERMINAL.includes(t.status)).length;
+    // Single source of truth (isBreached, from computeSlaState) — status/terminal-ness plays no
+    // part in this; a closed ticket that missed its due date still counts, permanently.
+    const breached = scoped.filter(t => isBreached(t)).length;
+    // Strictly Status = Closed AND the closed timestamp falls today — not Resolved-today, and
+    // not created-today. A ticket only Resolved (not yet Closed) does not count here.
+    const closedToday = scoped.filter(t => t.status === "Closed" && t.closedAt && new Date(t.closedAt).toDateString() === new Date().toDateString()).length;
+    const cards = [
+      { num: total, label: "Total tickets", filter: "total", aria: "Show all tickets in the Ticket Queue" },
+      { num: open, label: "Open / active", filter: "active", aria: "Show active tickets (Open, In Progress, On Hold) in the Ticket Queue" },
+      // Emphasis is value-driven, not hard-coded: only styled as an alert when count > 0.
+      { num: breached, label: "SLA breached", breach: breached > 0, filter: "sla-breached", aria: "Show SLA breached tickets in the Ticket Queue" },
+      { num: closedToday, label: "Closed today", filter: "closed-today", aria: "Show tickets closed today in the Ticket Queue" }
+    ];
+    document.getElementById("statCards").innerHTML = cards.map(c =>
+      `<button type="button" class="card ${c.breach ? "breach" : ""}" data-card-filter="${c.filter}" aria-label="${c.aria}"><div class="num">${c.num}</div><div class="label">${c.label}</div></button>`
+    ).join("");
+  }
+
+  // ---------- Analytics (dependency-free charts: CSS conic-gradient donuts, div bars) ----------
+
+  function groupCount(list, keyFn) {
+    const out = {};
+    list.forEach(item => { const k = keyFn(item); out[k] = (out[k] || 0) + 1; });
+    return out;
+  }
+
+  function donutChart(entries, centerLabel) {
+    const total = entries.reduce((s, e) => s + e.value, 0);
+    if (!total) return '<div class="empty" style="padding:16px 0;">No data yet.</div>';
+    let cumulative = 0;
+    const stops = entries.filter(e => e.value > 0).map(e => {
+      const start = (cumulative / total * 360).toFixed(2);
+      cumulative += e.value;
+      const end = (cumulative / total * 360).toFixed(2);
+      return `${e.color} ${start}deg ${end}deg`;
+    }).join(", ");
+    const legend = entries.filter(e => e.value > 0).map(e =>
+      `<div class="legend-item"><span class="legend-dot" style="background:${e.color}"></span>${escapeHtml(e.label)}<b>${e.value}</b></div>`
+    ).join("");
+    return `
+      <div class="donut-wrap">
+        <div class="donut" style="background: conic-gradient(${stops});">
+          <div class="donut-hole"><div class="donut-total">${total}</div><div class="donut-total-label">${escapeHtml(centerLabel)}</div></div>
+        </div>
+        <div class="donut-legend">${legend}</div>
+      </div>`;
+  }
+
+  function barList(entries) {
+    if (!entries.length) return '<div class="empty" style="padding:16px 0;">No data yet.</div>';
+    const max = Math.max(1, ...entries.map(e => e.value));
+    return entries.map(e => `
+      <div class="bar-row">
+        <div class="bar-label" title="${escapeHtml(e.label)}">${escapeHtml(e.label)}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(e.value / max * 100).toFixed(1)}%; background:${e.color}"></div></div>
+        <div class="bar-value">${e.value}</div>
+      </div>`).join("");
+  }
+
+  function last14DaysCounts(list) {
+    const days = [];
+    const now = new Date();
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      days.push(d);
+    }
+    const counts = days.map(d => ({
+      key: d.getTime(),
+      label: String(d.getDate()),
+      fullLabel: d.toLocaleDateString(undefined, { day: "2-digit", month: "short" }),
+      value: 0
+    }));
+    list.forEach(t => {
+      const c = new Date(t.createdAt);
+      const key = new Date(c.getFullYear(), c.getMonth(), c.getDate()).getTime();
+      const row = counts.find(r => r.key === key);
+      if (row) row.value++;
+    });
+    return counts;
+  }
+
+  function trendChart(counts) {
+    const max = Math.max(1, ...counts.map(c => c.value));
+    return `<div class="trend-chart">` + counts.map(c => `
+      <div class="trend-col" title="${c.fullLabel}: ${c.value} ticket${c.value === 1 ? "" : "s"}">
+        <div class="trend-bar" style="height:${(c.value / max * 100).toFixed(1)}%"></div>
+        <div class="trend-label">${c.label}</div>
+      </div>`).join("") + `</div>`;
+  }
+
+  function renderAnalytics() {
+    const scoped = ticketsVisibleToCurrentUser();
+    const statusColors = { "Open": "var(--text-dim)", "In Progress": "var(--accent)", "On Hold": "var(--warn)", "Resolved": "var(--ok)", "Closed": "var(--text-disabled)" };
+    const statusCounts = groupCount(scoped, t => t.status);
+    const statusEntries = Object.keys(statusColors).map(k => ({ label: k, value: statusCounts[k] || 0, color: statusColors[k] }));
+
+    const priorityColors = { Critical: "var(--danger)", High: "var(--warn)", Medium: "var(--accent)", Low: "var(--text-dim)" };
+    const priorityCounts = groupCount(scoped, t => t.priority);
+    const priorityEntries = Object.keys(priorityColors).map(k => ({ label: k, value: priorityCounts[k] || 0, color: priorityColors[k] }));
+
+    const categoryCounts = groupCount(scoped, t => t.category);
+    const categoryEntries = Object.entries(categoryCounts).sort((a, b) => b[1] - a[1]).map(([label, value]) => ({ label, value, color: "var(--accent)" }));
+
+    const closedTickets = scoped.filter(t => t.closedAt);
+    const missed = closedTickets.filter(t => isBreached(t)).length;
+    const slaEntries = [{ label: "Met SLA", value: closedTickets.length - missed, color: "var(--ok)" }, { label: "Missed SLA", value: missed, color: "var(--danger)" }];
+
+    const workloadCounts = {};
+    scoped.filter(t => !TERMINAL.includes(t.status)).forEach(t => { workloadCounts[t.assignee] = (workloadCounts[t.assignee] || 0) + 1; });
+    const workloadEntries = Object.entries(workloadCounts).sort((a, b) => b[1] - a[1]).map(([label, value]) => ({ label, value, color: "var(--accent-2)" }));
+
+    const trend = last14DaysCounts(scoped);
+
+    document.getElementById("analyticsView").innerHTML = `
+      <div class="analytics-grid">
+        <div class="panel"><h2>Tickets by Status</h2>${donutChart(statusEntries, "tickets")}</div>
+        <div class="panel"><h2>Tickets by Priority</h2>${donutChart(priorityEntries, "tickets")}</div>
+        <div class="panel"><h2>SLA Compliance &mdash; Closed Tickets</h2>${donutChart(slaEntries, "closed")}</div>
+        <div class="panel"><h2>Open Tickets by Assignee</h2>${barList(workloadEntries)}</div>
+        <div class="panel"><h2>Tickets by Category</h2>${barList(categoryEntries)}</div>
+        <div class="panel"><h2>Tickets Created &mdash; Last 14 Days</h2>${trendChart(trend)}</div>
+      </div>
+    `;
+  }
+
+  // "mine" | "unassigned" | "sla-risk" | "sla-breached" | null — toggled by the quick-filter chips
+  // above the toolbar; applied on top of the normal filters/search.
+  let activeQuickFilter = null;
+
+  // Status filter selection — an array so multiple statuses can be selected at once. Empty means
+  // "no status filter applied", i.e. show tickets of every status. See filteredSorted() below for
+  // the OR-matching logic (selectedStatuses.length === 0 || selectedStatuses.includes(t.status)).
+  let selectedStatuses = [];
+
+  // The "Active" quick filter is just a shortcut for selecting these three statuses in the Status
+  // filter — see setQuickFilter()/reconcileActiveQuickFilter() below, which keep the quick-filter
+  // chip and the Status checkboxes in sync in both directions. No separate filtering branch for
+  // it here: selectedStatuses (checked in filteredSorted()) already covers it.
+  const ACTIVE_STATUSES = ["Open", "In Progress", "On Hold"];
+
+  function applyQuickFilter(list) {
+    if (!activeQuickFilter || !currentUser) return list;
+    if (activeQuickFilter === "mine") return list.filter(t => t.assigneeUserId === currentUser.id);
+    if (activeQuickFilter === "unassigned") return list.filter(t => !t.assigneeUserId);
+    if (activeQuickFilter === "sla-risk") return list.filter(t => computeSlaState(t) === SLA_STATE.PENDING && slaState(t).cls === "sla-soon");
+    if (activeQuickFilter === "sla-breached") return list.filter(t => isBreached(t));
+    if (activeQuickFilter === "closed-today") return list.filter(t => t.status === "Closed" && t.closedAt && new Date(t.closedAt).toDateString() === new Date().toDateString());
+    return list;
+  }
+
+  function filteredSorted() {
+    const q = document.getElementById("searchBox").value.trim().toLowerCase();
+    const fPriority = document.getElementById("filterPriority").value;
+    const fType = document.getElementById("filterType").value;
+    const fCategory = document.getElementById("filterCategory").value;
+    const fDepartment = document.getElementById("filterDepartment").value;
+    const fAssignee = document.getElementById("filterAssignee").value;
+
+    let list = ticketsVisibleToCurrentUser().filter(t => {
+      if (selectedStatuses.length && !selectedStatuses.includes(t.status)) return false;
+      if (fPriority && t.priority !== fPriority) return false;
+      if (fType && t.type !== fType) return false;
+      if (fCategory && t.category !== fCategory) return false;
+      if (fDepartment && (!t.requesterInfo || t.requesterInfo.department !== fDepartment)) return false;
+      if (fAssignee && t.assignee !== fAssignee) return false;
+      if (q && !((t.title || "").toLowerCase().includes(q) || (t.requester || "").toLowerCase().includes(q) || (t.id || "").toLowerCase().includes(q) || (t.assignee || "").toLowerCase().includes(q))) return false;
+      return true;
+    });
+    list = applyQuickFilter(list);
+
+    const dir = sortState.dir === "desc" ? -1 : 1;
+    if (sortState.key === "sla") {
+      list.sort((a, b) => {
+        const aDone = TERMINAL.includes(a.status), bDone = TERMINAL.includes(b.status);
+        if (aDone !== bDone) return aDone ? 1 : -1;
+        return (a.dueAt - b.dueAt) * dir;
+      });
+    } else if (sortState.key === "created") {
+      list.sort((a, b) => (b.createdAt - a.createdAt) * dir);
+    } else if (sortState.key === "priority") {
+      list.sort((a, b) => (PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority]) * dir);
+    }
+    return list;
+  }
+
+  // ---------- My Tickets (logged-in nav) ----------
+  // Reuses the same shared `tickets` array as Home — no separate/fake ticket list.
+
+  function myTicketMatches(t) {
+    if (!currentUser) return false;
+    const requester = (t.requester || "").trim().toLowerCase();
+    const name = (currentUser.name || "").trim().toLowerCase();
+    const email = (currentUser.email || "").trim().toLowerCase();
+    return (!!name && requester === name) || (!!email && requester === email);
+  }
+
+  function renderMyTickets() {
+    const container = document.getElementById("myTicketsView");
+    if (!container.dataset.built) {
+      container.innerHTML = `
+        <div class="intake-page-header">
+          <h1 class="page-title">My Tickets</h1>
+          <p class="page-sub">Track requests and incidents submitted by you.</p>
+        </div>
+        <div class="cards" id="myTicketsCards"></div>
+        <div class="toolbar">
+          <input type="text" id="mtSearch" placeholder="Search by title or ticket no....">
+          <select id="mtFilterStatus" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            <option>Open</option><option>In Progress</option><option>On Hold</option><option>Resolved</option><option>Closed</option>
+          </select>
+          <select id="mtFilterPriority" aria-label="Filter by priority">
+            <option value="">All priorities</option>
+            <option>Critical</option><option>High</option><option>Medium</option><option>Low</option>
+          </select>
+          <select id="mtFilterType" aria-label="Filter by type">
+            <option value="">All types</option>
+            <option>Incident</option><option>Service Request</option>
+          </select>
+        </div>
+        <div class="panel" style="padding:0; overflow-x:auto;" id="mtTableWrap">
+          <table class="ticket-table" style="min-width:1200px;">
+            <colgroup>
+              <col style="width:100px"><col style="width:320px"><col style="width:110px"><col style="width:150px">
+              <col style="width:90px"><col style="width:100px"><col style="width:130px"><col style="width:130px"><col style="width:70px">
+            </colgroup>
+            <thead>
+              <tr><th>Ticket</th><th>Title</th><th>Type</th><th>Category</th><th>Priority</th><th>Status</th><th>SLA</th><th>Created</th><th></th></tr>
+            </thead>
+            <tbody id="myTicketsBody"></tbody>
+          </table>
+          <div class="empty hidden" id="myTicketsFilterEmpty">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 12h6M9 16h6M9 8h1M4 6a2 2 0 0 1 2-2h8l6 6v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            <div>No tickets match your filters.</div>
+          </div>
+        </div>
+        <div class="empty hidden" id="myTicketsEmptyState">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 12h6M9 16h6M9 8h1M4 6a2 2 0 0 1 2-2h8l6 6v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <div style="font-weight:600; color:var(--text); margin:8px 0 4px;">No tickets yet</div>
+          <div>Tickets you submit to the IT Service Desk will appear here.</div>
+          <div style="margin-top:14px;"><button type="button" class="primary" id="btnMyTicketsNewTicket">${ICONS.plus}New Ticket</button></div>
+        </div>
+      `;
+      container.dataset.built = "true";
+      ["mtSearch", "mtFilterStatus", "mtFilterPriority", "mtFilterType"].forEach(id => {
+        document.getElementById(id).addEventListener("input", renderMyTicketsData);
+        document.getElementById(id).addEventListener("change", renderMyTicketsData);
+      });
+      document.getElementById("btnMyTicketsNewTicket").addEventListener("click", () => openNewTicketPanel());
+    }
+    renderMyTicketsData();
+  }
+
+  function renderMyTicketsData() {
+    const mine = tickets.filter(myTicketMatches);
+    const total = mine.length;
+    const cards = [
+      { num: total, label: "Total", icon: ICONS.ticketStack },
+      { num: mine.filter(t => !TERMINAL.includes(t.status)).length, label: "Open / active", icon: ICONS.activity },
+      { num: mine.filter(t => t.status === "In Progress").length, label: "In Progress", icon: ICONS.activity },
+      { num: mine.filter(t => t.status === "Resolved").length, label: "Resolved", icon: ICONS.checkCircle },
+      { num: mine.filter(t => t.status === "Closed").length, label: "Closed", icon: ICONS.checkCircle }
+    ];
+    document.getElementById("myTicketsCards").innerHTML = cards.map(c =>
+      `<div class="card"><div class="card-icon">${c.icon}</div><div class="num">${c.num}</div><div class="label">${c.label}</div></div>`
+    ).join("");
+
+    const hasAnyTickets = total > 0;
+    document.getElementById("myTicketsEmptyState").classList.toggle("hidden", hasAnyTickets);
+    document.getElementById("mtTableWrap").classList.toggle("hidden", !hasAnyTickets);
+    if (!hasAnyTickets) return;
+
+    const q = document.getElementById("mtSearch").value.trim().toLowerCase();
+    const fStatus = document.getElementById("mtFilterStatus").value;
+    const fPriority = document.getElementById("mtFilterPriority").value;
+    const fType = document.getElementById("mtFilterType").value;
+    const list = mine.filter(t => {
+      if (fStatus && t.status !== fStatus) return false;
+      if (fPriority && t.priority !== fPriority) return false;
+      if (fType && t.type !== fType) return false;
+      if (q && !((t.title || "").toLowerCase().includes(q) || (t.id || "").toLowerCase().includes(q))) return false;
+      return true;
+    }).sort((a, b) => b.createdAt - a.createdAt);
+
+    document.getElementById("myTicketsFilterEmpty").classList.toggle("hidden", list.length > 0);
+    const body = document.getElementById("myTicketsBody");
+    body.innerHTML = list.map(t => {
+      const sla = slaState(t);
+      return `<tr class="clickable" data-id="${t.id}">
+        <td data-label="Ticket" title="${escapeHtml(t.id)}">${t.id}</td>
+        <td data-label="Title" title="${escapeHtml(t.title)}">${escapeHtml(t.title)}</td>
+        <td data-label="Type">${escapeHtml(t.type)}</td>
+        <td data-label="Category" title="${escapeHtml(t.category)}">${escapeHtml(t.category)}</td>
+        <td data-label="Priority"><span class="badge pr-${t.priority}">${t.priority}</span></td>
+        <td data-label="Status"><span class="badge ${css(t.status)}">${t.status}</span></td>
+        <td data-label="SLA" class="${sla.cls}">${sla.label}</td>
+        <td data-label="Created" title="${escapeHtml(fmtDate(t.createdAt))}">${fmtCompactDate(t.createdAt)}</td>
+        <td><button type="button" class="small ghost">Open</button></td>
+      </tr>`;
+    }).join("");
+    body.querySelectorAll("tr.clickable").forEach(row => {
+      row.addEventListener("click", () => openModal(row.getAttribute("data-id")));
+    });
+  }
+
+  // ---------- Knowledge Base (logged-in nav) ----------
+  // Reuses KB_ARTICLES/KB_CATEGORIES — the same content shown in the anonymous sidebar widget.
+
+  function renderKbView() {
+    const container = document.getElementById("kbView");
+    if (container.dataset.built) { renderKbAccordion(); return; }
+    container.innerHTML = `
+      <div class="intake-page-header">
+        <h1 class="page-title">Knowledge Base</h1>
+        <p class="page-sub">Search common solutions or browse by category.</p>
+      </div>
+      <div class="toolbar">
+        <input type="text" id="kbSearch" placeholder="Search articles...">
+        <select id="kbFilterCategory" aria-label="Filter by category">
+          <option value="">All categories</option>
+          ${KB_CATEGORIES.map(c => `<option>${escapeHtml(c)}</option>`).join("")}
+        </select>
+      </div>
+      <div class="panel">
+        <div class="accordion" id="kbAccordion"></div>
+        <div class="empty hidden" id="kbEmpty"><div>No articles match your search.</div></div>
+      </div>
+    `;
+    container.dataset.built = "true";
+    ["kbSearch", "kbFilterCategory"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderKbAccordion);
+      document.getElementById(id).addEventListener("change", renderKbAccordion);
+    });
+    renderKbAccordion();
+  }
+
+  function renderKbAccordion() {
+    const q = document.getElementById("kbSearch").value.trim().toLowerCase();
+    const fCat = document.getElementById("kbFilterCategory").value;
+    const list = KB_ARTICLES.filter(a => {
+      if (fCat && a.category !== fCat) return false;
+      if (q && !(a.q.toLowerCase().includes(q) || a.a.toLowerCase().includes(q) || a.category.toLowerCase().includes(q))) return false;
+      return true;
+    });
+    const el = document.getElementById("kbAccordion");
+    document.getElementById("kbEmpty").classList.toggle("hidden", list.length > 0);
+    el.innerHTML = list.map((a, i) => `
+      <div class="accordion-item">
+        <button type="button" class="accordion-trigger" id="kb-trigger-${i}" aria-expanded="false" aria-controls="kb-panel-${i}">
+          <span>${escapeHtml(a.q)} <span style="color:var(--text-muted); font-weight:400;">— ${escapeHtml(a.category)}</span></span>
+          <span class="accordion-chevron">${ICONS.chevronDown}</span>
+        </button>
+        <div class="accordion-panel" id="kb-panel-${i}" role="region" aria-labelledby="kb-trigger-${i}">
+          <div class="accordion-panel-inner">${escapeHtml(a.a)}</div>
+        </div>
+      </div>`).join("");
+    el.querySelectorAll(".accordion-trigger").forEach(trigger => {
+      trigger.addEventListener("click", () => {
+        const panel = document.getElementById(trigger.getAttribute("aria-controls"));
+        const isOpen = trigger.getAttribute("aria-expanded") === "true";
+        el.querySelectorAll(".accordion-trigger").forEach(t => { t.setAttribute("aria-expanded", "false"); document.getElementById(t.getAttribute("aria-controls")).classList.remove("open"); });
+        if (!isOpen) { trigger.setAttribute("aria-expanded", "true"); panel.classList.add("open"); }
+      });
+    });
+  }
+
+  // ---------- Service Status page (logged-in nav) ----------
+  // Reads the exact same SERVICE_STATUS array/META as the header pill — no duplicate state.
+
+  function renderServiceStatusView() {
+    const container = document.getElementById("serviceStatusView");
+    // Built once — SERVICE_STATUS is static const data, and rebuilding on every periodic refresh
+    // would otherwise silently collapse whichever service detail panel the user has expanded.
+    if (container.dataset.built) return;
+    container.innerHTML = `
+      <div class="intake-page-header">
+        <h1 class="page-title">Service Status</h1>
+        <p class="page-sub">Current status of Zerodha Fund House IT services.</p>
+      </div>
+      <div class="panel">
+        <p class="widget-caption" style="margin-top:0;">Reported by IT — not automated monitoring. Last updated ${fmtDate(SERVICE_STATUS_LAST_UPDATED)}.</p>
+        <div id="serviceStatusAccordion"></div>
+      </div>
+    `;
+    const el = document.getElementById("serviceStatusAccordion");
+    el.innerHTML = SERVICE_STATUS.map((s, i) => {
+      const meta = SERVICE_STATUS_META[s.status] || SERVICE_STATUS_META.operational;
+      const incidentsHtml = s.incidents && s.incidents.length
+        ? `<ul style="margin:4px 0 0; padding-left:16px;">${s.incidents.map(inc => `<li>${escapeHtml(inc)}</li>`).join("")}</ul>`
+        : `<p style="margin:4px 0 0;">No active incidents</p>`;
+      return `
+      <div class="accordion-item">
+        <button type="button" class="accordion-trigger" id="svc-trigger-${i}" aria-expanded="false" aria-controls="svc-panel-${i}">
+          <span style="display:flex; align-items:center; gap:8px; flex:1; min-width:0;">
+            <span class="status-dot ${meta.dotClass}"></span>
+            <span class="status-name">${escapeHtml(s.name)}</span>
+            <span class="status-text ${meta.textClass}">${meta.label}</span>
+          </span>
+          <span class="accordion-chevron">${ICONS.chevronDown}</span>
+        </button>
+        <div class="accordion-panel" id="svc-panel-${i}" role="region" aria-labelledby="svc-trigger-${i}">
+          <div class="status-detail">
+            <p><span class="status-detail-label">Status:</span> ${meta.label}</p>
+            <p><span class="status-detail-label">Last updated:</span> ${fmtDate(SERVICE_STATUS_LAST_UPDATED)}</p>
+            <p><span class="status-detail-label">Description:</span> ${escapeHtml(s.description || "—")}</p>
+            <p><span class="status-detail-label">Recent incidents:</span></p>
+            ${incidentsHtml}
+          </div>
+        </div>
+      </div>`;
+    }).join("");
+    el.querySelectorAll(".accordion-trigger").forEach(trigger => {
+      trigger.addEventListener("click", () => {
+        const panel = document.getElementById(trigger.getAttribute("aria-controls"));
+        const isOpen = trigger.getAttribute("aria-expanded") === "true";
+        el.querySelectorAll(".accordion-trigger").forEach(t => { t.setAttribute("aria-expanded", "false"); document.getElementById(t.getAttribute("aria-controls")).classList.remove("open"); });
+        if (!isOpen) { trigger.setAttribute("aria-expanded", "true"); panel.classList.add("open"); }
+      });
+    });
+    container.dataset.built = "true";
+  }
+
+  function render() {
+    renderStats();
+    if (!document.getElementById("analyticsView").classList.contains("hidden")) renderAnalytics();
+    const list = filteredSorted();
+    const body = document.getElementById("ticketBody");
+    document.getElementById("emptyState").classList.toggle("hidden", list.length > 0);
+
+    const visible = list.slice(0, visibleCount);
+    body.innerHTML = visible.map(t => {
+      const sla = slaState(t);
+      const requesterName = requesterDisplay(t.requester);
+      const reqDept = (t.requesterInfo && t.requesterInfo.department) || "";
+      return `<tr class="clickable" data-id="${t.id}">
+        <td data-label="Ticket" title="${escapeHtml(t.id)}">${t.id}</td>
+        <td data-label="Title" title="${escapeHtml(t.title)}">${escapeHtml(t.title)}</td>
+        <td data-label="Type">${escapeHtml(t.type)}</td>
+        <td data-label="Category" title="${escapeHtml(t.category)}">${escapeHtml(t.category)}</td>
+        <td data-label="Requester" title="${escapeHtml(t.requester)}">${escapeHtml(requesterName)}</td>
+        <td data-label="Requester Dept." title="${escapeHtml(reqDept || "—")}">${escapeHtml(reqDept || "—")}</td>
+        <td data-label="Assigned To" title="${escapeHtml(t.assignee)}">${escapeHtml(t.assignee)}</td>
+        <td data-label="Priority"><span class="badge pr-${t.priority}">${t.priority}</span></td>
+        <td data-label="Status"><span class="badge ${css(t.status)}">${t.status}</span></td>
+        <td data-label="SLA" class="${sla.cls}">${sla.label}</td>
+        <td data-label="Created" title="${escapeHtml(fmtDate(t.createdAt))}">${fmtCompactDate(t.createdAt)}</td>
+        <td><button class="small ghost">Open</button></td>
+      </tr>`;
+    }).join("");
+
+    body.querySelectorAll("tr.clickable").forEach(row => {
+      row.addEventListener("click", () => openModal(row.getAttribute("data-id")));
+    });
+
+    const loadMoreBtn = document.getElementById("btnLoadMore");
+    if (list.length > visibleCount) {
+      loadMoreBtn.textContent = `Load more (showing ${visible.length} of ${list.length})`;
+      loadMoreBtn.classList.remove("hidden");
+    } else {
+      loadMoreBtn.classList.add("hidden");
+    }
+
+    document.querySelectorAll(".sortable-th").forEach(th => {
+      th.setAttribute("aria-sort", th.dataset.sortKey === sortState.key ? (sortState.dir === "asc" ? "ascending" : "descending") : "none");
+    });
+  }
+
+  document.getElementById("btnLoadMore").addEventListener("click", () => { visibleCount += PAGE_SIZE; render(); });
+
+  document.querySelectorAll(".sortable-th").forEach(th => {
+    function toggleSort() {
+      const key = th.dataset.sortKey;
+      if (sortState.key === key) sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
+      else sortState = { key, dir: "asc" };
+      render();
+    }
+    th.addEventListener("click", toggleSort);
+    th.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSort(); } });
+  });
+
+  // ---------- Ticket detail modal ----------
+
+  // Non-terminal tickets currently assigned to a staff member — used for the workload hint
+  // shown next to each eligible name in the Assigned To dropdown.
+  function activeTicketCountFor(userId) {
+    return tickets.filter(x => x.assigneeUserId === userId && !TERMINAL.includes(x.status)).length;
+  }
+
+  // Assigned To lists every IT staff member — no Department filtering at all (a ticket's
+  // Requester Department is purely informational and never restricts who can handle it; see the
+  // Requester / Requester Department / Assigned To split in openModal below).
+  function buildAssigneeOptionsHtml(selectedId) {
+    return `<option value="">Unassigned</option>` +
+      staff.map(s => `<option value="${s.id}" ${selectedId === s.id ? "selected" : ""}>${escapeHtml(s.name)} — ${activeTicketCountFor(s.id)} active</option>`).join("");
+  }
+
+  function openModal(id) {
+    const t = tickets.find(x => x.id === id);
+    if (!t) return;
+    activeTicketId = id;
+    const allowed = TRANSITIONS[t.status] || [];
+    const sla = slaState(t);
+
+    document.getElementById("modalBody").innerHTML = `
+      <button class="ghost small modal-close" id="btnCloseModal">Close</button>
+      <h2 id="modalTitleId">${t.id} &mdash; ${escapeHtml(t.title)}</h2>
+      <div class="kv"><div class="k">Requester</div><div>${escapeHtml(t.requester)}</div></div>
+      <div class="kv"><div class="k">Requester Department</div><div>${t.requesterInfo && t.requesterInfo.department ? escapeHtml(t.requesterInfo.department) : "—"}</div></div>
+
+      <div class="kv kv-editable" id="row-assignee">
+        <div class="k">Assigned To</div>
+        <div>
+          <select id="assigneeChangeSelect" aria-label="Assigned to">${buildAssigneeOptionsHtml(t.assigneeUserId)}</select>
+          <div class="field-meta-text">The IT support person currently responsible for handling this ticket.</div>
+        </div>
+      </div>
+
+      <div class="kv kv-editable" id="row-type">
+        <div class="k">Type</div>
+        <div><select id="typeChangeSelect" aria-label="Type">
+          ${TYPES.map(ty => `<option value="${ty}" ${ty === t.type ? "selected" : ""}>${ty}</option>`).join("")}
+        </select></div>
+      </div>
+
+      <div class="kv kv-editable" id="row-category">
+        <div class="k">Category</div>
+        <div><select id="categoryChangeSelect" aria-label="Category">
+          ${CATEGORIES.map(c => `<option value="${c}" ${c === t.category ? "selected" : ""}>${c}</option>`).join("")}
+        </select></div>
+      </div>
+
+      ${!TERMINAL.includes(t.status) ? `
+      <div class="kv kv-editable" id="row-priority">
+        <div class="k">Priority</div>
+        <div><select id="priorityChangeSelect" aria-label="Priority">
+          ${["Critical", "High", "Medium", "Low"].map(p => `<option value="${p}" ${p === t.priority ? "selected" : ""}>${p} (${slaLabel(p)})</option>`).join("")}
+        </select></div>
+      </div>` : `
+      <div class="kv"><div class="k">Priority</div><div><span class="badge pr-${t.priority}">${t.priority}</span> (${slaLabel(t.priority)})</div></div>`}
+
+      <div class="kv kv-editable" id="row-status">
+        <div class="k">Status</div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          ${t.status === "Closed" ? `
+            <span class="badge ${css(t.status)}">${t.status}</span>
+            <button class="small ghost" id="btnReopenTicket">Reopen Ticket</button>
+          ` : `
+            <select id="statusChangeSelect" aria-label="Status">
+              ${[t.status, ...allowed].map(s => `<option value="${s}" ${s === t.status ? "selected" : ""}>${s}${s === t.status ? " (current)" : ""}</option>`).join("")}
+            </select>
+          `}
+          ${t.reopened ? `<span class="reopened-badge" title="This ticket was previously closed and reopened.">&#8617; Reopened from Closed</span>` : ""}
+        </div>
+      </div>
+      ${t.status !== "Closed" ? `
+      <div class="kv hidden" id="row-holdreason">
+        <div class="k">Hold reason</div>
+        <div><select id="holdReasonSelect" aria-label="Hold reason (optional)">
+          <option value="">No reason specified</option>
+          ${HOLD_REASONS.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("")}
+        </select></div>
+      </div>` : ""}
+
+      <div class="ticket-update-bar">
+        <div class="unsaved-indicator hidden" id="unsavedIndicator"><span class="unsaved-dot"></span>Unsaved changes</div>
+        <div class="ticket-update-actions">
+          <button class="ghost small" id="btnCancelChanges" disabled>Cancel Changes</button>
+          <button class="primary small" id="btnUpdateTicket" disabled>Update Ticket</button>
+        </div>
+      </div>
+
+      <div class="kv"><div class="k">SLA</div><div class="${sla.cls}">${sla.label}</div></div>
+      <div class="kv"><div class="k">Created</div><div>${fmtDate(t.createdAt)}</div></div>
+      ${t.resolvedAt ? `<div class="kv"><div class="k">Resolved</div><div>${fmtDate(t.resolvedAt)}${t.resolvedByName ? ` <span style="color:var(--text-dim);">by ${escapeHtml(t.resolvedByName)}</span>` : ""}</div></div>` : ""}
+      <div class="desc-box">${escapeHtml(t.description || "(no description provided)")}</div>
+
+      ${t.resolutionNote ? `
+      <div class="k" style="color:var(--text-dim); font-size:12px; margin-top:14px;">Resolution Note</div>
+      <div class="desc-box">${escapeHtml(t.resolutionNote)}</div>` : ""}
+
+      <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button class="small danger-outline" id="btnDeleteTicket" style="margin-left:auto;">Delete ticket</button>
+      </div>
+
+      <div class="hidden" id="resolveForm" style="margin-top:10px;" data-target-status="">
+        <label id="resolveFormLabel" style="color:var(--text-dim); font-size:12px;">Resolution note (what fixed it / root cause) &mdash; required to resolve</label>
+        <textarea id="resolutionNoteInput" placeholder="e.g. Reset user's password and cleared cached credentials; issue was an expired token."></textarea>
+        <div style="margin-top:8px; display:flex; gap:8px; justify-content:flex-end;">
+          <button class="small ghost" id="btnCancelResolve">Cancel</button>
+          <button class="small primary" id="btnConfirmResolve">Confirm</button>
+        </div>
+      </div>
+
+      <div id="modal-error" class="error-text hidden"></div>
+
+      <h2 style="margin-top:20px;">Comments</h2>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="small ghost" id="btnAddComment">Add Comment</button>
+        <button class="small ghost" id="btnAddInternalNote">Add Internal Note</button>
+      </div>
+      <div class="hidden" id="commentForm" style="margin-top:10px;" data-internal="false">
+        <label id="commentFormLabel" style="color:var(--text-dim); font-size:12px;">Comment &mdash; visible to the requester and IT staff</label>
+        <textarea id="commentInput" placeholder="Add an update for the requester..."></textarea>
+        <div style="margin-top:8px; display:flex; gap:8px; justify-content:flex-end;">
+          <button class="small ghost" id="btnCancelComment">Cancel</button>
+          <button class="small primary" id="btnSubmitComment">Post</button>
+        </div>
+      </div>
+      <ul class="log">
+        ${(t.comments && t.comments.length) ? t.comments.slice().reverse().map(c => `
+          <li class="${c.isInternal ? "comment-internal" : ""}">
+            ${c.isInternal ? '<span class="reopened-badge" style="margin-right:6px;">Internal</span>' : ""}
+            <b>${fmtDate(c.at)}</b>${c.authorName ? ` <span style="color:var(--text-dim);">by ${escapeHtml(c.authorName)}</span>` : ""}
+            <div style="margin-top:4px; white-space:pre-wrap; color:var(--text-2);">${escapeHtml(c.body)}</div>
+          </li>`).join("") : `<li style="color:var(--text-dim);">No comments yet.</li>`}
+      </ul>
+
+      <h2 style="margin-top:20px;">Activity Log</h2>
+      <ul class="log">
+        ${t.log.slice().reverse().map(l => `<li><b>${fmtDate(l.at)}</b> &mdash; ${escapeHtml(l.message)}${l.actorName ? ` <span style="color:var(--text-dim);">(by ${escapeHtml(l.actorName)})</span>` : ""}</li>`).join("")}
+      </ul>
+    `;
+
+    document.getElementById("modalOverlay").classList.remove("hidden");
+    activateModalA11y(document.getElementById("modalOverlay"), closeModal);
+    document.getElementById("btnCloseModal").addEventListener("click", closeModal);
+
+    function showModalError(msg) {
+      const el = document.getElementById("modal-error");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    const deleteBtn = document.getElementById("btnDeleteTicket");
+    deleteBtn.addEventListener("click", async () => {
+      const ok = await confirmDialog({ title: "Delete ticket", message: `Delete ${t.id}? This cannot be undone.`, confirmLabel: "Delete" });
+      if (!ok) return;
+      await withButtonLoading(deleteBtn, async () => {
+        try { await api("DELETE", "/api/tickets/" + encodeURIComponent(t.id)); await loadTickets(); renderCurrentView(); closeModal(); showToast("Ticket " + t.id + " deleted.", "success"); }
+        catch (e) { showModalError(e.message); showToast(e.message, "error"); }
+      }, "Deleting…");
+    });
+
+    // A Closed ticket has no status dropdown — this is the only way back into the workflow,
+    // and it always lands on "In Progress" (never back to "Open"), per the reopen requirements.
+    const reopenBtn = document.getElementById("btnReopenTicket");
+    if (reopenBtn) {
+      reopenBtn.addEventListener("click", () => withButtonLoading(reopenBtn, async () => {
+        try {
+          await api("PATCH", "/api/tickets/" + encodeURIComponent(t.id) + "/status", { status: "In Progress" });
+          await loadTickets(); renderCurrentView(); openModal(id); showToast("Ticket " + t.id + " reopened.", "success");
+        } catch (e) { showModalError(e.message); }
+      }, "Reopening…"));
+    }
+
+    // ---------- Pending-changes edit state (batched into one "Update Ticket" action) ----------
+
+    const editOriginal = {
+      assigneeUserId: t.assigneeUserId || null,
+      type: t.type,
+      category: t.category,
+      priority: t.priority,
+      status: t.status
+    };
+    const editCurrent = { ...editOriginal };
+
+    function computeDiff() {
+      const diff = {};
+      for (const key of Object.keys(editOriginal)) {
+        if (editCurrent[key] !== editOriginal[key]) diff[key] = editCurrent[key];
+      }
+      return diff;
+    }
+
+    function refreshUpdateBar() {
+      const diff = computeDiff();
+      const hasChanges = Object.keys(diff).length > 0;
+      document.getElementById("btnUpdateTicket").disabled = !hasChanges;
+      document.getElementById("btnCancelChanges").disabled = !hasChanges;
+      document.getElementById("unsavedIndicator").classList.toggle("hidden", !hasChanges);
+      const rowFor = { assigneeUserId: "row-assignee", type: "row-type", category: "row-category", priority: "row-priority", status: "row-status" };
+      for (const key of Object.keys(rowFor)) {
+        const row = document.getElementById(rowFor[key]);
+        if (row) row.classList.toggle("kv-changed", key in diff);
+      }
+    }
+
+    const assigneeSelect = document.getElementById("assigneeChangeSelect");
+    assigneeSelect.addEventListener("change", () => {
+      editCurrent.assigneeUserId = assigneeSelect.value ? Number(assigneeSelect.value) : null;
+      refreshUpdateBar();
+    });
+
+    const typeSelect = document.getElementById("typeChangeSelect");
+    typeSelect.addEventListener("change", () => { editCurrent.type = typeSelect.value; refreshUpdateBar(); });
+
+    const categorySelect = document.getElementById("categoryChangeSelect");
+    categorySelect.addEventListener("change", () => { editCurrent.category = categorySelect.value; refreshUpdateBar(); });
+
+    const prioritySelect = document.getElementById("priorityChangeSelect");
+    if (prioritySelect) {
+      prioritySelect.addEventListener("change", () => { editCurrent.priority = prioritySelect.value; refreshUpdateBar(); });
+    }
+
+    // Status is editable like the other fields EXCEPT transitioning to Resolved/Closed for the
+    // first time, which still requires a resolution note — that stays the separate, unbatched
+    // Close Ticket workflow below rather than joining the pending-changes diff. There is no
+    // select at all when the ticket is already Closed — see btnReopenTicket above instead.
+    const statusSelect = document.getElementById("statusChangeSelect");
+    if (statusSelect) {
+      statusSelect.addEventListener("change", () => {
+        const target = statusSelect.value;
+        const needsNote = (target === "Resolved" || target === "Closed") && !t.resolutionNote;
+        const holdRow = document.getElementById("row-holdreason");
+        if (holdRow) holdRow.classList.toggle("hidden", target !== "On Hold");
+        if (needsNote) {
+          openResolveForm(target);
+        } else {
+          document.getElementById("resolveForm").classList.add("hidden");
+          editCurrent.status = target;
+          refreshUpdateBar();
+        }
+      });
+    }
+
+    const cancelChangesBtn = document.getElementById("btnCancelChanges");
+    cancelChangesBtn.addEventListener("click", () => openModal(id));
+
+    const updateTicketBtn = document.getElementById("btnUpdateTicket");
+    updateTicketBtn.addEventListener("click", () => withButtonLoading(updateTicketBtn, async () => {
+      const diff = computeDiff();
+      try {
+        // Department must land before Assignee — the server validates Assignee eligibility
+        // against the ticket's CURRENT department at the moment each request is processed, so
+        // sending the department change first ensures that check runs against the new one.
+        if ("assigneeUserId" in diff) await api("PATCH", "/api/tickets/" + encodeURIComponent(t.id) + "/assignee", { assigneeUserId: diff.assigneeUserId });
+        if ("type" in diff) await api("PATCH", "/api/tickets/" + encodeURIComponent(t.id) + "/type", { type: diff.type });
+        if ("category" in diff) await api("PATCH", "/api/tickets/" + encodeURIComponent(t.id) + "/category", { category: diff.category });
+        if ("priority" in diff) await api("PATCH", "/api/tickets/" + encodeURIComponent(t.id) + "/priority", { priority: diff.priority });
+        if ("status" in diff) {
+          const payload = { status: diff.status };
+          const holdReasonEl = document.getElementById("holdReasonSelect");
+          if (diff.status === "On Hold" && holdReasonEl && holdReasonEl.value) payload.holdReason = holdReasonEl.value;
+          await api("PATCH", "/api/tickets/" + encodeURIComponent(t.id) + "/status", payload);
+        }
+        await loadTickets(); renderCurrentView(); openModal(id); showToast("Ticket " + t.id + " updated.", "success");
+      } catch (e) {
+        await loadTickets(); renderCurrentView(); openModal(id);
+        showModalError(e.message);
+      }
+    }, "Updating…"));
+
+    // ---------- Close/Resolve workflow — separate from the batched update above ----------
+
+    function openResolveForm(target) {
+      const form = document.getElementById("resolveForm");
+      form.setAttribute("data-target-status", target);
+      document.getElementById("resolveFormLabel").textContent = target === "Resolved"
+        ? "Resolution note (what fixed it / root cause) — required to resolve"
+        : "Note — what was done / why this is being closed without resolving — required to close";
+      document.getElementById("btnConfirmResolve").textContent = target === "Resolved" ? "Confirm Resolve" : "Confirm Close";
+      form.classList.remove("hidden");
+      document.getElementById("resolutionNoteInput").focus();
+    }
+
+    async function changeStatus(newStatus, resolutionNote) {
+      try {
+        await api("PATCH", "/api/tickets/" + encodeURIComponent(t.id) + "/status", { status: newStatus, resolutionNote });
+        await loadTickets(); renderCurrentView(); openModal(id); showToast("Status updated to " + newStatus + ".", "success");
+      } catch (e) { showModalError(e.message); }
+    }
+
+    const cancelResolveBtn = document.getElementById("btnCancelResolve");
+    if (cancelResolveBtn) {
+      cancelResolveBtn.addEventListener("click", () => {
+        document.getElementById("resolveForm").classList.add("hidden");
+        if (statusSelect) statusSelect.value = t.status;
+        const holdRow = document.getElementById("row-holdreason");
+        if (holdRow) holdRow.classList.add("hidden");
+        editCurrent.status = t.status;
+        refreshUpdateBar();
+      });
+    }
+    const confirmResolveBtn = document.getElementById("btnConfirmResolve");
+    if (confirmResolveBtn) {
+      confirmResolveBtn.addEventListener("click", () => {
+        const note = document.getElementById("resolutionNoteInput").value.trim();
+        if (!note) { showModalError("Please add a note before continuing."); return; }
+        const targetStatus = document.getElementById("resolveForm").getAttribute("data-target-status") || "Resolved";
+        withButtonLoading(confirmResolveBtn, () => changeStatus(targetStatus, note));
+      });
+    }
+
+    // ---------- Comments — Customer-visible comments vs. staff-only Internal Notes ----------
+
+    function openCommentForm(isInternal) {
+      const form = document.getElementById("commentForm");
+      form.setAttribute("data-internal", isInternal ? "true" : "false");
+      document.getElementById("commentFormLabel").textContent = isInternal
+        ? "Internal Note — visible only to IT staff, never to the requester"
+        : "Comment — visible to the requester and IT staff";
+      form.classList.remove("hidden");
+      document.getElementById("commentInput").focus();
+    }
+    document.getElementById("btnAddComment").addEventListener("click", () => openCommentForm(false));
+    document.getElementById("btnAddInternalNote").addEventListener("click", () => openCommentForm(true));
+    document.getElementById("btnCancelComment").addEventListener("click", () => {
+      document.getElementById("commentForm").classList.add("hidden");
+      document.getElementById("commentInput").value = "";
+    });
+    const submitCommentBtn = document.getElementById("btnSubmitComment");
+    submitCommentBtn.addEventListener("click", () => withButtonLoading(submitCommentBtn, async () => {
+      const body = document.getElementById("commentInput").value.trim();
+      if (!body) { showModalError("Comment text is required."); return; }
+      const isInternal = document.getElementById("commentForm").getAttribute("data-internal") === "true";
+      try {
+        await api("POST", "/api/tickets/" + encodeURIComponent(t.id) + "/comments", { body, isInternal });
+        await loadTickets(); renderCurrentView(); openModal(id);
+        showToast(isInternal ? "Internal note added." : "Comment added.", "success");
+      } catch (e) { showModalError(e.message); }
+    }, "Posting…"));
+  }
+
+  function closeModal() {
+    activeTicketId = null;
+    document.getElementById("modalOverlay").classList.add("hidden");
+    releaseModalA11y(document.getElementById("modalOverlay"));
+  }
+  document.getElementById("modalOverlay").addEventListener("click", (e) => { if (e.target.id === "modalOverlay") closeModal(); });
+
+  // ---------- Manage IT Team (admin only) ----------
+
+  function closeTeamModal() {
+    document.getElementById("teamOverlay").classList.add("hidden");
+    releaseModalA11y(document.getElementById("teamOverlay"));
+  }
+  document.getElementById("teamOverlay").addEventListener("click", (e) => { if (e.target.id === "teamOverlay") closeTeamModal(); });
+
+  function openTeamManage() {
+    document.getElementById("teamOverlay").classList.remove("hidden");
+    renderTeamPanel();
+  }
+
+  // Manager/Administrator-only visibility into workload distribution — kept out of the main
+  // employee-facing/agent dashboard per spec, shown here in the Team modal instead.
+  function workloadPanelHtml() {
+    if (!currentUser || currentUser.role === "agent") return "";
+    const rows = staff.filter(s => s.role !== "superadmin").map(s => ({
+      name: s.name,
+      department: s.department,
+      count: tickets.filter(t => t.assigneeUserId === s.id && !TERMINAL.includes(t.status)).length
+    }));
+    const unassignedCount = tickets.filter(t => !t.assigneeUserId && !TERMINAL.includes(t.status)).length;
+    return `
+      <div class="panel" style="margin: 14px 0;">
+        <h2 style="font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--text-muted); margin:0 0 10px; font-weight:700;">Team Workload</h2>
+        <ul class="log" style="border-top:none;">
+          ${rows.map(r => `<li class="row-between"><span>${escapeHtml(r.name)} <span class="hint" style="margin:0;">${r.department ? escapeHtml(r.department) : "No Department"}</span></span><b>${r.count} active</b></li>`).join("")}
+          <li class="row-between"><span>Unassigned</span><b>${unassignedCount} active</b></li>
+        </ul>
+      </div>`;
+  }
+
+  function renderTeamPanel(notice) {
+    document.getElementById("teamModalBody").innerHTML = `
+      <button class="ghost small modal-close" id="btnCloseTeamModal">Close</button>
+      <h2 id="teamTitleId">Manage IT Team</h2>
+      <p class="hint">Only one Super Admin can exist. Only the Super Admin can change or remove a Manager. Managers can change/remove Admins but not themselves or each other's tier. No one can remove or promote their own account.</p>
+      ${notice ? `<div class="desc-box">${escapeHtml(notice)}</div>` : ""}
+      ${workloadPanelHtml()}
+      <ul class="log" style="border-top:none;">
+        ${staff.map(s => {
+          const roleCheck = canChangeRole(s);
+          const removeCheck = canRemove(s);
+          const resetCheck = canResetPassword(s);
+          const superadminTaken = staff.some(x => x.role === "superadmin" && x.id !== s.id);
+          return `
+          <li>
+            <div class="row-between">
+              <span>${escapeHtml(s.name)} <span class="hint" style="margin:0;">${escapeHtml(s.email || "")}</span> <span class="badge role-${s.role}">${roleLabel(s.role)}</span></span>
+              <span style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <select class="small" data-action="role-select" data-id="${s.id}" style="padding:4px 6px; font-size:12px;" aria-label="Change role for ${escapeHtml(s.name)}" ${roleCheck.ok ? "" : "disabled"} title="${roleCheck.ok ? "" : escapeHtml(roleCheck.reason)}">
+                  <option value="agent" ${s.role === "agent" ? "selected" : ""}>Admin</option>
+                  <option value="admin" ${s.role === "admin" ? "selected" : ""}>Manager</option>
+                  <option value="superadmin" ${s.role === "superadmin" ? "selected" : ""} ${superadminTaken ? "disabled" : ""}>Super Admin</option>
+                </select>
+                <button class="small ghost" data-action="apply-role" data-id="${s.id}" ${roleCheck.ok ? "" : "disabled"} title="${roleCheck.ok ? "" : escapeHtml(roleCheck.reason)}">Update Role</button>
+                <button class="small ghost" data-action="reset-pw" data-id="${s.id}" ${resetCheck.ok ? "" : "disabled"} title="${resetCheck.ok ? "" : escapeHtml(resetCheck.reason)}">Reset Password</button>
+                <button class="small ghost" data-action="edit-department" data-id="${s.id}">Department</button>
+                ${(currentUser.role === "admin" || currentUser.role === "superadmin") ? `<button class="small ${s.isDefaultAssignee ? "primary" : "ghost"}" data-action="set-default-assignee" data-id="${s.id}" ${s.isDefaultAssignee ? "disabled" : ""}>${s.isDefaultAssignee ? "Default Assignee ✓" : "Set as Default Assignee"}</button>` : ""}
+                <button class="small danger-outline" data-action="remove" data-id="${s.id}" ${removeCheck.ok ? "" : "disabled"} title="${removeCheck.ok ? "" : escapeHtml(removeCheck.reason)}">Remove</button>
+              </span>
+            </div>
+            <div style="margin-top:6px; display:flex; gap:4px; flex-wrap:wrap;">
+              ${s.department ? `<span class="group-chip">${escapeHtml(s.department)}</span>` : `<span class="hint" style="margin:0;">No Department</span>`}
+              ${s.isDefaultAssignee ? `<span class="group-chip" style="background:var(--blue-active-bg); color:var(--blue-hover);">Default Assignee</span>` : ""}
+            </div>
+            <div class="hidden" id="departmentEdit-${s.id}" style="margin-top:8px; padding:10px; background:var(--border-soft); border-radius:var(--radius-md);">
+              <select data-department-select="${s.id}" aria-label="Department for ${escapeHtml(s.name)}">
+                ${DEPARTMENTS.map(g => `<option value="${escapeHtml(g)}" ${s.department === g ? "selected" : ""}>${escapeHtml(g)}</option>`).join("")}
+              </select>
+              <div style="margin-top:8px; display:flex; gap:8px; justify-content:flex-end;">
+                <button class="small ghost" data-action="cancel-department" data-id="${s.id}">Cancel</button>
+                <button class="small primary" data-action="save-department" data-id="${s.id}">Save Department</button>
+              </div>
+            </div>
+          </li>`;
+        }).join("")}
+      </ul>
+      <div class="form-grid" style="margin-top:14px;">
+        <div><label>Name</label><input type="text" id="newStaffName" placeholder="e.g. Anita Rao"></div>
+        <div><label>Email</label><input type="email" id="newStaffEmail" placeholder="e.g. anita@${EMAIL_DOMAIN}"></div>
+        <div><label>Role</label>
+          <select id="newStaffRole">
+            <option value="agent">Admin</option>
+            <option value="admin">Manager</option>
+            <option value="superadmin" ${staff.some(x => x.role === "superadmin") ? "disabled" : ""}>Super Admin</option>
+          </select>
+        </div>
+        <div>
+          <label>Department</label>
+          <select id="newStaffDepartment">
+            ${DEPARTMENTS.map(g => `<option value="${escapeHtml(g)}" ${g === "Technology" ? "selected" : ""}>${escapeHtml(g)}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <div class="form-actions"><button class="primary" id="btnAddStaff">Add</button></div>
+      <div id="team-error" class="error-text hidden"></div>
+    `;
+
+    document.getElementById("btnCloseTeamModal").addEventListener("click", closeTeamModal);
+    activateModalA11y(document.getElementById("teamOverlay"), closeTeamModal);
+
+    function showTeamError(msg) {
+      const el = document.getElementById("team-error");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    document.querySelectorAll("[data-action='apply-role']").forEach(btn => {
+      btn.addEventListener("click", () => withButtonLoading(btn, async () => {
+        const id = btn.getAttribute("data-id");
+        const newRole = document.querySelector(`[data-action='role-select'][data-id='${id}']`).value;
+        try {
+          await api("PATCH", "/api/staff/" + id + "/role", { role: newRole });
+          await loadStaff();
+          renderTeamPanel();
+          showToast("Role updated.", "success");
+        } catch (e) { showTeamError(e.message); }
+      }));
+    });
+    document.querySelectorAll("[data-action='reset-pw']").forEach(btn => {
+      btn.addEventListener("click", () => withButtonLoading(btn, async () => {
+        try {
+          const result = await api("POST", "/api/staff/" + btn.getAttribute("data-id") + "/reset-password");
+          renderTeamPanel("New temporary password: " + result.tempPassword + " — share this securely; they'll be asked to set a new one at next login.");
+        } catch (e) { showTeamError(e.message); }
+      }));
+    });
+    document.querySelectorAll("[data-action='edit-department']").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("departmentEdit-" + btn.getAttribute("data-id")).classList.toggle("hidden");
+      });
+    });
+    document.querySelectorAll("[data-action='cancel-department']").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("departmentEdit-" + btn.getAttribute("data-id")).classList.add("hidden");
+      });
+    });
+    document.querySelectorAll("[data-action='save-department']").forEach(btn => {
+      btn.addEventListener("click", () => withButtonLoading(btn, async () => {
+        const id = btn.getAttribute("data-id");
+        const department = document.querySelector(`[data-department-select='${id}']`).value;
+        try {
+          await api("PATCH", "/api/staff/" + id + "/department", { department });
+          await loadStaff();
+          renderTeamPanel("Department updated.");
+          showToast("Department updated.", "success");
+        } catch (e) { showTeamError(e.message); }
+      }));
+    });
+    document.querySelectorAll("[data-action='set-default-assignee']").forEach(btn => {
+      btn.addEventListener("click", () => withButtonLoading(btn, async () => {
+        const id = btn.getAttribute("data-id");
+        try {
+          await api("PATCH", "/api/staff/" + id + "/default-assignee", {});
+          await loadStaff();
+          renderTeamPanel("Default assignee updated.");
+          showToast("Default assignee updated.", "success");
+        } catch (e) { showTeamError(e.message); }
+      }));
+    });
+    document.querySelectorAll("[data-action='remove']").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const ok = await confirmDialog({ title: "Remove staff member", message: "Remove this staff member? Their tickets will become Unassigned.", confirmLabel: "Remove" });
+        if (!ok) return;
+        await withButtonLoading(btn, async () => {
+          try {
+            await api("DELETE", "/api/staff/" + btn.getAttribute("data-id"));
+            await loadStaff();
+            await loadTickets();
+            renderCurrentView();
+            renderTeamPanel();
+            showToast("Staff member removed.", "success");
+          } catch (e) { showTeamError(e.message); showToast(e.message, "error"); }
+        });
+      });
+    });
+    const addStaffBtn = document.getElementById("btnAddStaff");
+    addStaffBtn.addEventListener("click", () => withButtonLoading(addStaffBtn, async () => {
+      const name = document.getElementById("newStaffName").value.trim();
+      const email = document.getElementById("newStaffEmail").value.trim().toLowerCase();
+      const role = document.getElementById("newStaffRole").value;
+      const department = document.getElementById("newStaffDepartment").value;
+      if (!name) { showTeamError("Enter a name first."); return; }
+      const domainRe = new RegExp("^[^\\s@]+@" + EMAIL_DOMAIN.replace(/\./g, "\\.") + "$", "i");
+      if (!domainRe.test(email)) { showTeamError(`Email must be a @${EMAIL_DOMAIN} address.`); return; }
+      try {
+        const result = await api("POST", "/api/staff", { name, email, role, department });
+        await loadStaff();
+        renderTeamPanel("Created " + result.name + " <" + result.email + ">. Temporary password: " + result.tempPassword + " — share this securely; they'll be asked to set a new one at first login.");
+      } catch (e) { showTeamError(e.message); }
+    }));
+  }
+
+  // ---------- Export ----------
+
+  function csvEscape(value) {
+    const s = String(value == null ? "" : value);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function exportCsv() {
+    const list = filteredSorted();
+    const headers = ["Ticket No.", "Title", "Type", "Category", "Requester", "Requester Department", "Assigned To", "Priority", "Status", "SLA Due", "Created", "Resolution Note"];
+    const rows = list.map(t => [t.id, t.title, t.type, t.category, t.requester, (t.requesterInfo && t.requesterInfo.department) || "", t.assignee, t.priority, t.status, fmtDate(t.dueAt), fmtDate(t.createdAt), t.resolutionNote || ""]);
+    const csv = [headers, ...rows].map(row => row.map(csvEscape).join(",")).join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "tickets-export.csv";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+  document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+  // ---------- Filters ----------
+  // The five dropdowns plus the status checkbox group are the only filter state — the
+  // "Filters (N)" count and the removable chips are both derived live from these same elements
+  // (and from selectedStatuses), never a separate copy.
+
+  const FILTER_SELECT_IDS = ["filterPriority", "filterType", "filterCategory", "filterDepartment", "filterAssignee"];
+  const FILTER_CHIP_LABELS = { filterPriority: "Priority", filterType: "Type", filterCategory: "Category", filterDepartment: "Department", filterAssignee: "Assignee" };
+
+  function syncStatusFilterCheckboxes() {
+    document.querySelectorAll('#statusFilterGroup input[data-status-option]').forEach(cb => {
+      cb.checked = selectedStatuses.includes(cb.value);
+    });
+  }
+
+  function renderAppliedFiltersUI() {
+    const active = [
+      ...selectedStatuses.map(s => ({ kind: "status", value: s })),
+      ...FILTER_SELECT_IDS
+        .map(id => { const el = document.getElementById(id); return el && el.value ? { kind: "select", id, value: el.value } : null; })
+        .filter(Boolean)
+    ];
+
+    const badge = document.getElementById("filterCountBadge");
+    badge.textContent = String(active.length);
+    badge.classList.toggle("hidden", active.length === 0);
+
+    document.getElementById("appliedFilterChips").innerHTML = active.map(f => {
+      const label = f.kind === "status" ? "Status" : FILTER_CHIP_LABELS[f.id];
+      const clearAttr = f.kind === "status" ? `data-clear-status="${escapeHtml(f.value)}"` : `data-clear-filter="${f.id}"`;
+      return `
+      <button type="button" class="applied-filter-chip" ${clearAttr} aria-label="Remove ${escapeHtml(label)} filter: ${escapeHtml(f.value)}">
+        ${escapeHtml(label)}: ${escapeHtml(f.value)}
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    `;
+    }).join("");
+
+    document.getElementById("filtersPopoverActions").classList.toggle("hidden", active.length < 2);
+  }
+
+  function onFilterChange() { visibleCount = PAGE_SIZE; renderAppliedFiltersUI(); render(); }
+  ["searchBox", ...FILTER_SELECT_IDS].forEach(id => {
+    document.getElementById(id).addEventListener("input", onFilterChange);
+    document.getElementById(id).addEventListener("change", onFilterChange);
+  });
+
+  // Keeps the "Active" quick-filter chip's highlighted state truthful: lit only when
+  // selectedStatuses is EXACTLY {Open, In Progress, On Hold} — however that came to be (the chip
+  // itself, or the user hand-picking those same three boxes) — and unlit the moment it isn't,
+  // even if it was the chip that put it there in the first place.
+  function reconcileActiveQuickFilter() {
+    const isExactActiveSet = selectedStatuses.length === ACTIVE_STATUSES.length && ACTIVE_STATUSES.every(s => selectedStatuses.includes(s));
+    activeQuickFilter = isExactActiveSet ? "active" : (activeQuickFilter === "active" ? null : activeQuickFilter);
+    document.querySelectorAll("#quickFilters .quick-filter-chip").forEach(b => b.classList.toggle("active", b.dataset.quick === activeQuickFilter));
+  }
+
+  document.getElementById("statusFilterGroup").addEventListener("change", e => {
+    const cb = e.target.closest("input[data-status-option]");
+    if (!cb) return;
+    if (cb.checked) selectedStatuses.push(cb.value);
+    else selectedStatuses = selectedStatuses.filter(s => s !== cb.value);
+    reconcileActiveQuickFilter();
+    onFilterChange();
+  });
+
+  document.getElementById("appliedFilterChips").addEventListener("click", e => {
+    const chip = e.target.closest(".applied-filter-chip");
+    if (!chip) return;
+    if (chip.dataset.clearStatus) {
+      selectedStatuses = selectedStatuses.filter(s => s !== chip.dataset.clearStatus);
+      syncStatusFilterCheckboxes();
+      reconcileActiveQuickFilter();
+    } else {
+      document.getElementById(chip.dataset.clearFilter).value = "";
+    }
+    onFilterChange();
+  });
+
+  document.getElementById("btnClearAllFilters").addEventListener("click", () => {
+    FILTER_SELECT_IDS.forEach(id => { document.getElementById(id).value = ""; });
+    selectedStatuses = [];
+    syncStatusFilterCheckboxes();
+    reconcileActiveQuickFilter();
+    onFilterChange();
+  });
+
+  function setFiltersPopoverOpen(open) {
+    document.getElementById("filtersPopover").classList.toggle("hidden", !open);
+    document.getElementById("btnToggleFilters").setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  document.getElementById("btnToggleFilters").addEventListener("click", e => {
+    e.stopPropagation();
+    setFiltersPopoverOpen(document.getElementById("filtersPopover").classList.contains("hidden"));
+  });
+  document.addEventListener("click", e => {
+    if (!e.target.closest(".filters-popover-wrap")) setFiltersPopoverOpen(false);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") setFiltersPopoverOpen(false);
+  });
+
+  // Clicking "Active" is a shortcut for checking Open + In Progress + On Hold in the Status
+  // filter — it drives selectedStatuses directly rather than filtering independently, so the
+  // chip and the Status checkboxes never fall out of sync (see reconcileActiveQuickFilter above).
+  function setQuickFilter(key) {
+    const turningOn = activeQuickFilter !== key;
+    const wasActive = activeQuickFilter === "active";
+    activeQuickFilter = turningOn ? key : null;
+    if (key === "active") {
+      selectedStatuses = turningOn ? [...ACTIVE_STATUSES] : [];
+      syncStatusFilterCheckboxes();
+    } else if (wasActive) {
+      // Switching away from Active to a different quick filter drops the statuses it applied.
+      selectedStatuses = [];
+      syncStatusFilterCheckboxes();
+    }
+    document.querySelectorAll("#quickFilters .quick-filter-chip").forEach(b => b.classList.toggle("active", b.dataset.quick === activeQuickFilter));
+    renderAppliedFiltersUI();
+    visibleCount = PAGE_SIZE;
+    render();
+  }
+  document.querySelectorAll("#quickFilters .quick-filter-chip").forEach(btn => {
+    btn.addEventListener("click", () => setQuickFilter(btn.dataset.quick));
+  });
+
+  // ---------- Dashboard stat cards -> Ticket Queue navigation ----------
+  // Cards drive the SAME filter state the Ticket Queue itself reads (quick filters + the
+  // standard dropdowns) — no separate/fake filtered view, no duplicate ticket data.
+
+  function goToQueueWithFilter(key) {
+    navigateTo("home");
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      const active = b.dataset.view === "queue";
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    document.getElementById("queueView").classList.remove("hidden");
+    document.getElementById("analyticsView").classList.add("hidden");
+
+    // Reset the standard filters/search so the card's result is a clean, isolated view rather
+    // than compounded with whatever was left over from earlier browsing.
+    document.getElementById("searchBox").value = "";
+    FILTER_SELECT_IDS.forEach(id => { document.getElementById(id).value = ""; });
+    selectedStatuses = [];
+    syncStatusFilterCheckboxes();
+    renderAppliedFiltersUI();
+    setFiltersPopoverOpen(false);
+
+    activeQuickFilter = null; // force setQuickFilter to always activate the card's filter, never toggle it off
+    setQuickFilter(key === "total" ? null : key);
+
+    const queueView = document.getElementById("queueView");
+    if (queueView) queueView.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  document.getElementById("statCards").addEventListener("click", e => {
+    const card = e.target.closest(".card[data-card-filter]");
+    if (!card) return;
+    goToQueueWithFilter(card.dataset.cardFilter);
+  });
+
+  // ---------- View tabs (Ticket Queue / Analytics) ----------
+
+  document.getElementById("viewTabs").addEventListener("click", e => {
+    const btn = e.target.closest(".tab-btn");
+    if (!btn) return;
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      const active = b === btn;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    const view = btn.dataset.view;
+    document.getElementById("queueView").classList.toggle("hidden", view !== "queue");
+    document.getElementById("analyticsView").classList.toggle("hidden", view !== "analytics");
+    if (view === "analytics") renderAnalytics();
+  });
+
+  // ---------- Boot ----------
+
+  async function boot() {
+    try {
+      currentUser = await api("GET", "/api/me");
+      if (currentUser.role === "employee") await enterEmployeePortal();
+      else await enterDashboard();
+    } catch (e) {
+      document.getElementById("publicIntake").classList.remove("hidden");
+      renderPublicForm();
+      renderHeader();
+    }
+    setInterval(async () => {
+      if (currentUser && currentUser.role === "employee") { try { await loadEmployeeTickets(); } catch (e) { /* session may have expired */ } return; }
+      renderCurrentView();
+      if (currentUser) { try { await loadTickets(); renderCurrentView(); } catch (e) { /* session may have expired */ } }
+    }, 20000);
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
